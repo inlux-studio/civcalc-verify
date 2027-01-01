@@ -9,12 +9,12 @@
 
 **Deterministic Civil, Structural, Hydraulic, Geotechnical & Electrical Engineering Verification Layer + MCP Server for AI Agents & Licensed Engineers.**
 
-Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), AISC 360-22 Ch. I composite steel beams (`Qn`/`I_LB`), ACI 318-19 Ch. 18 RC shear walls (`SBE`), AISC Design Guide 1 base plates, ACI 318 Ch. 17 anchor bolts, ANSI/AWC NDS-2024 wood beams/studs/shear walls, FHWA HEC-18 bridge scour, or IEC 60364 cable derating. **CivCalc Verify v4.2** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **16 NDS-2024 lumber capacity sheets**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **50 bidirectional SI/US physics kernels** (incl. **ASCE 7-22 Seismic ELF & Wind MWFRS**, **AISC 360-22 Ch. H Steel Beam-Column**, **TMS 402-22 Reinforced CMU Wall**, **AISC DG11 Floor Vibration**, **ACI 318-19 Flat Slab Punching & Stud Rails**, **AISC Ch. I Composite Beams**, **ACI 318 Ch. 18 RC Shear Walls & SBE**, **AISC DG1 Base Plates & Anchors**, and **NDS-2024 Wood**) and tamper-evident **SHA-256 verification receipts**.
+Stop LLMs from hallucinating AISC/EN/UKB steel section properties (`J`, `Cw`, `Zx`), **Eurocode 2 (EN 1992-1-1)** RC ULS/SLS crack widths (`wk`), **Eurocode 3 (EN 1993-1-1)** steel LTB/Annex B buckling (`Mb,Rd`), **AISI S100** cold-formed steel Direct Strength Method (`Pnl`/`Mnd`), **AISC DG4/DG16** extended moment end-plates (`4E`/`4ES`/`8ES`), AISC 360-22 Ch. I composite beams, ACI 318-19 Ch. 18 RC shear walls, NDS-2024 wood, FHWA HEC-18 bridge scour, or IEC 60364 cable derating. **CivCalc Verify v4.3** pairs **2,127 locked AISC v16 / JIS / EN 10365 / BS UKB steel shapes**, **16 SSMA cold-formed steel profiles**, **16 NDS-2024 lumber capacity sheets**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **54 bidirectional SI/US/Eurocode physics kernels** and tamper-evident **SHA-256 verification receipts**.
 
-- **Live Web Calculators, 558 Steel Sheets & 16 NDS Wood Tables**: https://calc.sitepulsefoundry.com/
+- **Live Web Calculators, 572 Steel Sheets, Eurocode Hub & 16 NDS Wood Tables**: https://calc.sitepulsefoundry.com/ | https://calc.sitepulsefoundry.com/eurocode/
 - **ETABS/STAAD CSV Importer & Full-Building Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
-- **8 Free Zero-Watermark Specimens (PDF Book, Word Book, 6 `.xlsx` incl. ASCE 7-22 Seismic/Wind, Composite Steel Beam, Base Plate/Anchor Bolts & NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
-- **50-in-1 Unlocked PE Excel Workbook Pack (52 `.xlsx` Files + 1,000 Credits — $19 One-Time, Save $1,170/yr vs ClearCalcs / $1,500/yr vs HILTI PROFIS)**: https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6
+- **10 Free Zero-Watermark Specimens (PDF Book, Word Book, 8 `.xlsx` incl. Eurocode 3 EN 1993, AISI S100 CFS, ASCE 7-22, Composite Steel Beam, Base Plate & NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **54-in-1 Unlocked PE/CEng Excel Workbook Pack (56 `.xlsx` Files + 1,000 Credits — $19 One-Time, Save $1,170/yr vs ClearCalcs / $1,500/yr vs HILTI PROFIS)**: https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6
 - **Remote Streamable HTTP MCP Endpoint (9 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
 - **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
 
@@ -29,26 +29,27 @@ pip install inlux-civcalc
 Run immediately with **zero API key required**:
 
 ```bash
-# 1. Instant lookup across 2,113 AISC v16 / JIS / EN steel shapes (US + SI)
+# 1. Instant lookup across 2,127 AISC v16 / JIS / EN 10365 / BS UKB steel shapes (US + SI)
 civcalc lookup W14x90
-civcalc lookup HSS8x8x1/2
+civcalc lookup UKB406x178x60
 
-# 2. List all 50 deterministic SI/US engineering kernels & 4 coupled chains
+# 2. List all 54 deterministic SI/US/Eurocode engineering kernels & 4 coupled chains
 civcalc list
 
-# 3. Run a live SHA-256 verified ASCE 7-22 Seismic/Wind, AISC Beam-Column, or Composite Beam check
-civcalc demo calc_asce7_seismic_wind_loads --unit US
-civcalc demo calc_steel_beam_column_aisc --unit US
-civcalc demo calc_steel_composite_beam_aisc --unit US
+# 3. Run a live SHA-256 verified Eurocode 3, AISI S100 CFS, AISC DG4 Moment End-Plate, or ASCE 7-22 check
+civcalc demo calc_eurocode3_steel_member_en1993 --unit SI
+civcalc demo calc_cfs_stud_joist_aisi_s100 --unit US
+civcalc demo calc_steel_moment_end_plate_aisc_dg4 --unit US
 
 # 4. Catch an LLM hallucination (-47.85% error on pier scour)
 civcalc audit calc_bridge_scour_hec18 \
   --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
   --claimed '{"pier_scour_m":1.84}'
 
-# 5. Verify ASCE 7-22 Lateral Building, Commercial Composite + Core Wall, or Steel Warehouse Book (free!)
+# 5. Verify Eurocode 2/3 EU Frame, Steel Moment + CFS, or ASCE 7-22 Lateral Building Book (free!)
+civcalc book-summary --preset eurocode_eu_steel_rc_frame
+civcalc book-summary --preset commercial_steel_cfs_envelope
 civcalc book-summary --preset asce7_lateral_building_complete
-civcalc book-summary --preset commercial_composite_core
 
 # 6. Import an ETABS / STAAD.Pro / SAP2000 CSV force table & export a Vector PDF / Word Book
 civcalc book-import etabs_forces.csv --format pdf --out Frame_Calc_Book.pdf
@@ -120,19 +121,19 @@ Full benchmark JSON & runner included in [`benchmark/`](benchmark/).
 
 ## Free Verification Samples & Commercial Deliverables
 
-Try before paying — inspect **7 genuine zero-watermark deliverables** directly (zero email required):
-- **Free 4-Member Load-Linked PDF & Editable Word (`.docx`) Calculation Books + 5 Unlocked `.xlsx` Samples**: https://calc.sitepulsefoundry.com/samples/
+Try before paying — inspect **10 genuine zero-watermark deliverables** directly (zero email required):
+- **Free 4-Member Load-Linked PDF & Editable Word (`.docx`) Calculation Books + 8 Unlocked `.xlsx` Samples**: https://calc.sitepulsefoundry.com/samples/
 - **Interactive Load-Linked Calculation Book Studio**: https://calc.sitepulsefoundry.com/book/
-- **558 AISC / JIS / EN Steel + 16 NDS-2024 Wood Capacity Pages**: https://calc.sitepulsefoundry.com/steel/ | https://calc.sitepulsefoundry.com/wood/
+- **572 AISC / JIS / EN / UKB Steel + Eurocode 2/3 Hub + 16 NDS-2024 Wood Pages**: https://calc.sitepulsefoundry.com/steel/ | https://calc.sitepulsefoundry.com/eurocode/ | https://calc.sitepulsefoundry.com/wood/
 
-Need complete PE-ready editable workbooks, Load-Linked Word/PDF Calculation Books, and high-volume MCP verification?
+Need complete PE/CEng-ready editable workbooks, Load-Linked Word/PDF Calculation Books, and high-volume MCP verification?
 
 | Plan | Price | Included Deliverables | Checkout |
 | :--- | :---: | :--- | :--- |
-| **Free Tier** | `$0` | 100 MCP/API credits/mo (up to 4 full Multi-Member Books/mo), 2,113 steel lookup, 7 free specimens | `civcalc register-free you@domain.com` |
-| **45-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **47 live-formula `.xlsx` workbooks (1,100+ formulas, incl. Composite Beams, RC Shear Walls, Base Plates & NDS Wood, zero macros)** + 1,000 lifetime API/Book/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
-| **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Load-Linked Vector PDF & editable `.docx` Calculation Books + 45-in-1 Excel Pack (47 `.xlsx`) | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
-| **AEC AI Team** | `$99 / mo` | 15,000 credits/mo + 5 seats + 50-job atomic batch audit + 45-in-1 Excel Pack (47 `.xlsx`) | [Subscribe Team](https://buy.polar.sh/polar_cl_6dEOoZhp2vH2H1klV7Y5aDUqCWAZuBYbT5Rmy0F7Hd9) |
+| **Free Tier** | `$0` | 100 MCP/API credits/mo (up to 4 full Multi-Member Books/mo), 2,127 steel lookup, 10 free specimens | `civcalc register-free you@domain.com` |
+| **54-in-1 PE/CEng Excel Pack + 1,000 Credits** | **`$19` one-time** | All **56 live-formula `.xlsx` workbooks (1,144+ formulas, incl. Eurocode 2/3, AISI S100 CFS, AISC DG4, ASCE 7-22 & NDS Wood, zero macros)** + 1,000 lifetime API/Book/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
+| **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Load-Linked Vector PDF & editable `.docx` Calculation Books + 54-in-1 Excel Pack (56 `.xlsx`) | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
+| **AEC AI Team** | `$99 / mo` | 15,000 credits/mo + 5 seats + 50-job atomic batch audit + 54-in-1 Excel Pack (56 `.xlsx`) | [Subscribe Team](https://buy.polar.sh/polar_cl_6dEOoZhp2vH2H1klV7Y5aDUqCWAZuBYbT5Rmy0F7Hd9) |
 
 ---
 

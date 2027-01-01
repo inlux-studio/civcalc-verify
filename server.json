@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "50 SI/US PE kernels: ASCE 7-22, AISC H1, CMU, DG11, Flat Slab, Composite, Shear Walls & MCP.",
-  "version": "4.2.0",
+  "description": "54 SI/US/Eurocode PE/CEng kernels: EN 1992/1993, AISI S100 CFS, AISC DG4, ASCE 7-22 & MCP.",
+  "version": "4.3.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "4.2.0",
+      "version": "4.3.0",
       "transport": {
         "type": "stdio"
       },

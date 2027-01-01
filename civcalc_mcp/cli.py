@@ -1,8 +1,8 @@
 """CivCalc Verify by INLUX — Zero-Dependency Engineering CLI & MCP Stdio Bridge.
 
 Commands:
-  civcalc lookup W14x90                  Instant 2,113-shape AISC/JIS/EN steel lookup (free, no key)
-  civcalc list                           List all 50 SI/US engineering kernels & 4 chains (free)
+  civcalc lookup W14x90                  Instant 2,127-shape AISC/JIS/EN/UKB steel lookup (free, no key)
+  civcalc list                           List all 54 SI/US/Eurocode engineering kernels & 4 chains (free)
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
   civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
@@ -145,10 +145,10 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
         print(json.dumps({"query": query, "total_matches": len(matches), "results": shown}, indent=2))
         return 0
     if not shown:
-        print(f"No steel sections matched '{query}' in 2,113 AISC/JIS/EN shapes.")
+        print(f"No steel sections matched '{query}' in 2,127 AISC/JIS/EN/UKB shapes.")
         print(f"Browse full catalog: {DEFAULT_WEB_BASE}/steel/")
         return 1
-    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,113 AISC/JIS/EN shapes)")
+    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,127 AISC/JIS/EN/UKB shapes)")
     print("-" * 98)
     print(f"{'Section':<18} {'Standard':<10} {'Area(in2)':>10} {'Area(mm2)':>10} {'Zx(in3)':>9} {'J(in4)':>9} {'Cw(in6)':>11}")
     print("-" * 98)
@@ -158,9 +158,9 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
             f"{float(m['area_mm2']):>10.1f} {float(m['zx_in3']):>9.2f} {float(m['j_in4']):>9.3f} {float(m['cw_in6']):>11.1f}"
         )
     print("-" * 98)
-    print(f"Full AISC 360-16 flexure/shear/column buckling page: {shown[0]['web_url']}")
-    print(f"Free live-formula .xlsx samples (no signup):         {DEFAULT_WEB_BASE}/samples/")
-    print(f"50-in-1 PE Excel Workbook Pack (52 .xlsx, $19 once): {WORKBOOK_CHECKOUT_URL}")
+    print(f"Full AISC 360 / Eurocode 3 flexure/shear/buckling page: {shown[0]['web_url']}")
+    print(f"10 Free live-formula .xlsx/PDF/DOCX samples (no signup): {DEFAULT_WEB_BASE}/samples/")
+    print(f"54-in-1 PE/CEng Excel Pack (56 .xlsx, $19 once):         {WORKBOOK_CHECKOUT_URL}")
     return 0
 
 
@@ -506,6 +506,76 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "eurocode_eu_steel_rc_frame": {
+        "project_title": "Eurocode 2 & 3 (EN 1992 / EN 1993) Mixed Steel-RC Frame — EU/UK Calculation Book",
+        "project_no": "EU-2027-01",
+        "members": [
+            {
+                "member_ref": "EC3-B1",
+                "title": "EN 1993-1-1 Floor Beam IPE300 S355 (Class 1 + LTB)",
+                "calculator": "calc_eurocode3_steel_member_en1993",
+                "unit_system": "SI",
+                "params": {"section_name": "IPE300", "steel_grade": "S355", "span_m": 6.0, "lcr_y_m": 6.0, "lcr_z_m": 3.0, "ned_kn": 40.0, "my_ed_kn_m": 95.0, "vz_ed_kn": 75.0, "sls_udl_kn_m": 14.0},
+            },
+            {
+                "member_ref": "EC3-C1",
+                "title": "EN 1993-1-1 Steel Column HEB260 S355 (Linked from EC3-B1)",
+                "calculator": "calc_eurocode3_steel_member_en1993",
+                "unit_system": "SI",
+                "params": {"section_name": "HEB260", "steel_grade": "S355", "span_m": 4.0, "lcr_y_m": 4.0, "lcr_z_m": 4.0, "my_ed_kn_m": 85.0, "vz_ed_kn": 45.0, "sls_udl_kn_m": 0.0},
+                "load_links": [
+                    {"source_ref": "EC3-B1", "source_output": "inputs.vz_ed_kn", "target_param": "ned_kn", "multiplier": 4.0, "label": "4-Story Beam Shear -> EC3 Column NEd"},
+                ],
+            },
+            {
+                "member_ref": "EC2-B1",
+                "title": "EN 1992-1-1 RC Transfer Beam C30/37 (ULS + Crack Width wk)",
+                "calculator": "calc_eurocode2_rc_beam_column_en1992",
+                "unit_system": "SI",
+                "params": {"b_mm": 300.0, "h_mm": 550.0, "fck_mpa": 30.0, "as_prov_mm2": 1571.0, "med_kn_m": 210.0, "ved_kn": 140.0, "span_m": 6.5},
+            },
+            {
+                "member_ref": "EC2-C1",
+                "title": "EN 1992-1-1 RC Column 400x400 C30/37 (Linked from EC2-B1)",
+                "calculator": "calc_eurocode2_rc_beam_column_en1992",
+                "unit_system": "SI",
+                "params": {"b_mm": 400.0, "h_mm": 400.0, "fck_mpa": 30.0, "as_prov_mm2": 1608.0, "as_comp_mm2": 1608.0, "med_kn_m": 110.0, "ved_kn": 85.0, "span_m": 3.8},
+                "load_links": [
+                    {"source_ref": "EC2-B1", "source_output": "inputs.ved_kn", "target_param": "ned_kn", "multiplier": 6.0, "label": "RC Transfer Shear -> EC2 Column NEd"},
+                ],
+            },
+        ],
+    },
+    "commercial_steel_cfs_envelope": {
+        "project_title": "Commercial Steel Moment Frame + Cold-Formed Curtain Wall — DG4 & AISI S100 Book",
+        "project_no": "MF-2027-01",
+        "members": [
+            {
+                "member_ref": "EP-1",
+                "title": "AISC DG4 4-Bolt Extended Moment End-Plate (W24x76)",
+                "calculator": "calc_steel_moment_end_plate_aisc_dg4",
+                "unit_system": "US",
+                "params": {"end_plate_type": "4E", "beam_d_in": 23.9, "beam_bf_in": 8.99, "plate_bp_in": 10.0, "plate_tp_in": 1.0, "bolt_dia_in": 1.0, "mu_kip_ft": 309.78, "vu_kip": 40.47},
+            },
+            {
+                "member_ref": "CFS-1",
+                "title": "AISI S100 Exterior Wind Stud 600S162-54 (DSM)",
+                "calculator": "calc_cfs_stud_joist_aisi_s100",
+                "unit_system": "US",
+                "params": {"section_name": "600S162-54", "fy_ksi": 50.0, "span_ft": 12.0, "stud_spacing_in": 16.0, "axial_pu_kip": 1.80, "lateral_wind_psf": 30.0},
+            },
+            {
+                "member_ref": "BC-1",
+                "title": "AISC 360-22 Ch. H Column W14x90 (Linked from EP-1)",
+                "calculator": "calc_steel_beam_column_aisc",
+                "unit_system": "US",
+                "params": {"section_name": "W14x90", "pu_kip": 247.3, "muy_kip_ft": 33.2, "vu_kip": 31.5},
+                "load_links": [
+                    {"source_ref": "EP-1", "source_output": "inputs.mu_kn_m", "target_param": "mux_kn_m", "multiplier": 0.9, "label": "Moment End-Plate Mu -> Column Mux"},
+                ],
+            },
+        ],
+    },
 }
 
 
@@ -718,13 +788,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--version", action="version", version=f"inlux-civcalc {__version__}")
     sub = parser.add_subparsers(dest="command")
 
-    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / JIS / EN steel section properties (2,113 shapes, free)")
-    p_lk.add_argument("query", help="Section designation or family (e.g. W14x90, HSS8x8, IPE300, H350)")
+    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / JIS / EN / UKB steel section properties (2,127 shapes, free)")
+    p_lk.add_argument("query", help="Section designation or family (e.g. W14x90, HSS8x8, IPE300, UKB406, H350)")
     p_lk.add_argument("--limit", type=int, default=10, help="Max rows to display")
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
-    p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,113-shape catalog")
+    p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,127-shape catalog")
 
-    p_ls = sub.add_parser("list", help="List all 50 deterministic SI/US engineering kernels (free)")
+    p_ls = sub.add_parser("list", help="List all 54 deterministic SI/US/Eurocode engineering kernels (free)")
     p_ls.add_argument("--pillar", default="", help="Filter by discipline (hydraulics, structural, geotech, electrical)")
     p_ls.add_argument("--json", action="store_true", help="Output raw JSON")
     p_ls.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))

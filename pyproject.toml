@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "4.2.0"
-description = "Deterministic civil & structural CLI + 9-Tool MCP — 50 SI/US PE kernels (ASCE 7-22 Seismic/Wind, AISC Ch.H Beam-Column, TMS 402 CMU, DG11 Floor Vibration, ACI 318 Flat Slab, Composite Beams, Shear Walls, Base Plates, NDS Wood) & 2,113 steel shapes."
+version = "4.3.0"
+description = "Deterministic civil & structural CLI + 9-Tool MCP — 54 SI/US/Eurocode PE/CEng kernels (Eurocode 2 EN 1992, Eurocode 3 EN 1993, AISI S100 CFS, AISC DG4/16 Moment End-Plates, ASCE 7-22, AISC Ch.H/I, ACI 318, NDS Wood) & 2,127 steel shapes."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -17,6 +17,11 @@ keywords = [
   "structural-engineering",
   "aisc",
   "aci-318",
+  "eurocode",
+  "en-1992",
+  "en-1993",
+  "cold-formed-steel",
+  "aisi-s100",
   "nds",
   "base-plate",
   "anchor-bolt",
