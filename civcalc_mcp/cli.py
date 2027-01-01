@@ -1,8 +1,8 @@
 """CivCalc Verify by INLUX — Zero-Dependency Engineering CLI & MCP Stdio Bridge.
 
 Commands:
-  civcalc lookup W14x90                  Instant 2,127-shape AISC/JIS/EN/UKB steel lookup (free, no key)
-  civcalc list                           List all 54 SI/US/Eurocode engineering kernels & 4 chains (free)
+  civcalc lookup W14x90                  Instant 2,143-shape AISC/CISC/JIS/EN/UKB steel lookup (free, no key)
+  civcalc list                           List all 58 SI/US/Eurocode/CSA engineering kernels & 4 chains (free)
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
   civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
@@ -93,7 +93,7 @@ def _slugify_steel(name: str) -> str:
 
 
 def _load_steel_catalog(refresh: bool = False) -> list[list[Any]]:
-    cache_path = Path(tempfile.gettempdir()) / "inlux_civcalc_steel_catalog_v35.json"
+    cache_path = Path(tempfile.gettempdir()) / "inlux_civcalc_steel_catalog_v44.json"
     if not refresh and cache_path.is_file():
         age = time.time() - cache_path.stat().st_mtime
         if age < 86400:
@@ -145,10 +145,10 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
         print(json.dumps({"query": query, "total_matches": len(matches), "results": shown}, indent=2))
         return 0
     if not shown:
-        print(f"No steel sections matched '{query}' in 2,127 AISC/JIS/EN/UKB shapes.")
+        print(f"No steel sections matched '{query}' in 2,143 AISC/CISC/JIS/EN/UKB shapes.")
         print(f"Browse full catalog: {DEFAULT_WEB_BASE}/steel/")
         return 1
-    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,127 AISC/JIS/EN/UKB shapes)")
+    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,143 AISC/CISC/JIS/EN/UKB shapes)")
     print("-" * 98)
     print(f"{'Section':<18} {'Standard':<10} {'Area(in2)':>10} {'Area(mm2)':>10} {'Zx(in3)':>9} {'J(in4)':>9} {'Cw(in6)':>11}")
     print("-" * 98)
@@ -158,9 +158,9 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
             f"{float(m['area_mm2']):>10.1f} {float(m['zx_in3']):>9.2f} {float(m['j_in4']):>9.3f} {float(m['cw_in6']):>11.1f}"
         )
     print("-" * 98)
-    print(f"Full AISC 360 / Eurocode 3 flexure/shear/buckling page: {shown[0]['web_url']}")
-    print(f"10 Free live-formula .xlsx/PDF/DOCX samples (no signup): {DEFAULT_WEB_BASE}/samples/")
-    print(f"54-in-1 PE/CEng Excel Pack (56 .xlsx, $19 once):         {WORKBOOK_CHECKOUT_URL}")
+    print(f"Full AISC 360 / CSA S16 / Eurocode 3 flexure/shear/buckling page: {shown[0]['web_url']}")
+    print(f"12 Free live-formula .xlsx/PDF/DOCX samples (no signup): {DEFAULT_WEB_BASE}/samples/")
+    print(f"58-in-1 PE/CEng Excel Pack (60 .xlsx, $19 once):         {WORKBOOK_CHECKOUT_URL}")
     return 0
 
 
@@ -576,6 +576,73 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "seismic_rbs_csa_frame": {
+        "project_title": "North American Seismic SMF & Canadian Steel Frame — AISC 358-22 RBS + CSA S16-24 Book",
+        "project_no": "SMF-2027-44",
+        "members": [
+            {
+                "member_ref": "RBS-1",
+                "title": "AISC 358-22 Ch. 5 Exterior RBS Dogbone (W24x76 -> W14x159)",
+                "calculator": "calc_aisc358_rbs_moment_connection",
+                "unit_system": "SI",
+                "params": {"beam_section": "W24x76", "column_section": "W14x159", "sidedness": "exterior", "bay_clear_span_m": 8.5, "story_height_m": 4.0, "gravity_shear_at_rbs_kn": 95.0, "col_axial_puc_kn": 1400.0},
+            },
+            {
+                "member_ref": "CSA-B1",
+                "title": "CSA S16-24 Floor Girder W460x74 350W (9.0 m Span)",
+                "calculator": "calc_csa_s16_steel_member",
+                "unit_system": "SI",
+                "params": {"section_name": "W460x74", "steel_grade": "350W", "span_m": 9.0, "unbraced_lu_m": 3.0, "effective_klx_m": 9.0, "effective_kly_m": 3.0, "cf_axial_kn": 0.0, "mfx_kn_m": 360.0, "vf_shear_kn": 180.0, "service_w_kn_m": 14.0},
+            },
+            {
+                "member_ref": "CSA-C1",
+                "title": "CSA S16-24 Column W310x60 350W (Linked from Girder Shear)",
+                "calculator": "calc_csa_s16_steel_member",
+                "unit_system": "SI",
+                "params": {"section_name": "W310x60", "steel_grade": "350W", "span_m": 4.0, "unbraced_lu_m": 4.0, "effective_klx_m": 4.0, "effective_kly_m": 4.0, "mfx_kn_m": 95.0, "vf_shear_kn": 60.0},
+                "load_links": [
+                    {"source_ref": "CSA-B1", "source_output": "inputs.vf_shear_kn", "target_param": "cf_axial_kn", "multiplier": 3.0, "label": "3-Story Girder Shear -> CSA Column Cf"},
+                ],
+            },
+        ],
+    },
+    "eurocode_2_3_7_complete": {
+        "project_title": "Complete Eurocode 2 + 3 + 7 Building & Geotech Submittal (EN 1992/1993/1997)",
+        "project_no": "EC-2027-44",
+        "members": [
+            {
+                "member_ref": "EC3-B1",
+                "title": "EN 1993-1-1 Floor Beam IPE300 S355 (Class 1 + LTB)",
+                "calculator": "calc_eurocode3_steel_member_en1993",
+                "unit_system": "SI",
+                "params": {"section_name": "IPE300", "steel_grade": "S355", "span_m": 6.0, "lcr_y_m": 6.0, "lcr_z_m": 3.0, "ned_kn": 40.0, "my_ed_kn_m": 95.0, "vz_ed_kn": 75.0, "sls_udl_kn_m": 14.0},
+            },
+            {
+                "member_ref": "EC2-B1",
+                "title": "EN 1992-1-1 RC Transfer Beam C30/37 (ULS + Crack Width wk)",
+                "calculator": "calc_eurocode2_rc_beam_column_en1992",
+                "unit_system": "SI",
+                "params": {"b_mm": 300.0, "h_mm": 550.0, "fck_mpa": 30.0, "as_prov_mm2": 1571.0, "med_kn_m": 210.0, "ved_kn": 140.0, "span_m": 6.5},
+            },
+            {
+                "member_ref": "EC7-P1",
+                "title": "EN 1997-1 Axial Bored Pile 750 mm x 18 m (Linked from EC2 Transfer)",
+                "calculator": "calc_eurocode7_pile_foundation_en1997",
+                "unit_system": "SI",
+                "params": {"pile_type": "bored", "soil_profile": "cohesive", "pile_diameter_m": 0.75, "pile_length_m": 18.0, "qk_variable_kn": 250.0, "cu_shaft_kpa": 65.0, "adhesion_alpha": 0.50},
+                "load_links": [
+                    {"source_ref": "EC2-B1", "source_output": "inputs.ved_kn", "target_param": "gk_permanent_kn", "multiplier": 5.0, "label": "5-Story RC Transfer Shear -> EC7 Pile Gk"},
+                ],
+            },
+            {
+                "member_ref": "EC7-W1",
+                "title": "EN 1997-1 Cantilever Retaining Wall 4.5 m (GEO/Annex D/STR)",
+                "calculator": "calc_eurocode7_retaining_wall_en1997",
+                "unit_system": "SI",
+                "params": {"wall_height_m": 4.5, "base_width_m": 3.2, "toe_width_m": 0.85, "stem_thickness_m": 0.40, "phi_backfill_k_deg": 32.0, "surcharge_qk_kpa": 10.0},
+            },
+        ],
+    },
 }
 
 
@@ -788,13 +855,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--version", action="version", version=f"inlux-civcalc {__version__}")
     sub = parser.add_subparsers(dest="command")
 
-    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / JIS / EN / UKB steel section properties (2,127 shapes, free)")
-    p_lk.add_argument("query", help="Section designation or family (e.g. W14x90, HSS8x8, IPE300, UKB406, H350)")
+    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / CISC / JIS / EN / UKB steel section properties (2,143 shapes, free)")
+    p_lk.add_argument("query", help="Section designation or family (e.g. W14x90, W310x60, HSS8x8, IPE300, UKB406, H350)")
     p_lk.add_argument("--limit", type=int, default=10, help="Max rows to display")
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
-    p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,127-shape catalog")
+    p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,143-shape catalog")
 
-    p_ls = sub.add_parser("list", help="List all 54 deterministic SI/US/Eurocode engineering kernels (free)")
+    p_ls = sub.add_parser("list", help="List all 58 deterministic SI/US/Eurocode/CSA engineering kernels (free)")
     p_ls.add_argument("--pillar", default="", help="Filter by discipline (hydraulics, structural, geotech, electrical)")
     p_ls.add_argument("--json", action="store_true", help="Output raw JSON")
     p_ls.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))

@@ -11,7 +11,7 @@ from civcalc_mcp.cli import _extract_jsonrpc_body, _slugify_steel
 
 class TestCivCalcCLI(unittest.TestCase):
     def test_version(self) -> None:
-        self.assertEqual(__version__, "4.3.0")
+        self.assertEqual(__version__, "4.4.0")
 
     def test_slugify_steel(self) -> None:
         self.assertEqual(_slugify_steel("W14x90"), "w14x90")
@@ -25,7 +25,7 @@ class TestCivCalcCLI(unittest.TestCase):
 
     def test_cli_help_and_version(self) -> None:
         r = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--version"], capture_output=True, text=True, check=True)
-        self.assertIn("4.3.0", r.stdout + r.stderr)
+        self.assertIn("4.4.0", r.stdout + r.stderr)
         r2 = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--help"], capture_output=True, text=True, check=True)
         self.assertIn("lookup", r2.stdout)
         self.assertIn("book-summary", r2.stdout)
@@ -58,6 +58,12 @@ class TestCivCalcCLI(unittest.TestCase):
         cfs = _load_book_payload("", "commercial_steel_cfs_envelope")
         self.assertEqual(len(cfs["members"]), 3)
         self.assertEqual(sum(len(m.get("load_links") or []) for m in cfs["members"]), 1)
+        rbs = _load_book_payload("", "seismic_rbs_csa_frame")
+        self.assertEqual(len(rbs["members"]), 3)
+        self.assertEqual(sum(len(m.get("load_links") or []) for m in rbs["members"]), 1)
+        ec7 = _load_book_payload("", "eurocode_2_3_7_complete")
+        self.assertEqual(len(ec7["members"]), 4)
+        self.assertEqual(sum(len(m.get("load_links") or []) for m in ec7["members"]), 1)
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "4.3.0"
-description = "Deterministic civil & structural CLI + 9-Tool MCP — 54 SI/US/Eurocode PE/CEng kernels (Eurocode 2 EN 1992, Eurocode 3 EN 1993, AISI S100 CFS, AISC DG4/16 Moment End-Plates, ASCE 7-22, AISC Ch.H/I, ACI 318, NDS Wood) & 2,127 steel shapes."
+version = "4.4.0"
+description = "Deterministic civil & structural CLI + 9-Tool MCP — 58 SI/US/Eurocode/CSA PE/CEng kernels (AISC 358-22 RBS Seismic, Eurocode 7 EN 1997 Pile/Wall, CSA S16-24 Canadian Steel, Eurocode 2/3, AISI S100 CFS, AISC DG4, ASCE 7-22, ACI 318, NDS Wood) & 2,143 steel shapes."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -20,6 +20,9 @@ keywords = [
   "eurocode",
   "en-1992",
   "en-1993",
+  "en-1997",
+  "aisc-358",
+  "csa-s16",
   "cold-formed-steel",
   "aisi-s100",
   "nds",
