@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "4.0.0"
-description = "Deterministic civil, structural, connections (AISC DG1 Base Plate + ACI 318 Ch.17 Anchor Bolts, Shear Tabs), NDS wood/shear wall, hydraulic, geotech & electrical CLI + 9-Tool MCP — ETABS/STAAD CSV Calc Books, 2,113 steel shapes & 43 SI/US kernels."
+version = "4.1.0"
+description = "Deterministic civil & structural CLI + 9-Tool MCP — 45 SI/US PE kernels (AISC Composite Beams, ACI 318 Shear Walls, Base Plates/Anchors, NDS Wood), ETABS CSV Calc Books & 2,113 steel shapes."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -20,6 +20,8 @@ keywords = [
   "nds",
   "base-plate",
   "anchor-bolt",
+  "composite-beam",
+  "shear-wall",
   "etabs",
   "asce-7",
   "iec-60364",

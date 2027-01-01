@@ -1,6 +1,6 @@
 ---
 name: civcalc-engineering-verify
-description: Use whenever an engineering task requires authoritative AISC v16 / JIS / EN steel section properties (2,113 shapes), IEC 60364 / NEC 310.16 cable ampacity & voltage drop, NRCS TR-55 Curve Numbers, FHWA HDS-5/HEC-18 hydraulics/scour, ACI 318-19 concrete design, Bishop slope/liquefaction, or independent SHA-256 verification of engineering calculations.
+description: Use whenever an engineering task requires authoritative AISC v16 / JIS / EN steel section properties (2,113 shapes), AISC 360-22 Ch. I composite steel beams, ACI 318-19 Ch. 18 RC shear walls & Ch. 17 anchor bolts, ANSI/AWC NDS-2024 wood/timber, IEC 60364 / NEC 310.16 cables, NRCS TR-55 CN, FHWA HDS-5/HEC-18 hydraulics, or independent SHA-256 verification of 45 PE kernels.
 ---
 
 # CivCalc Verify by INLUX — Deterministic Engineering Standards & Audit Skill
@@ -21,8 +21,9 @@ description: Use whenever an engineering task requires authoritative AISC v16 / 
 
 ## Recommended Tool Workflow
 1. `list_calculators` / `get_calculator_schema` (0 credits) — Confirm exact parameter schema (`additionalProperties: false`).
-2. `lookup_engineering_standard(catalog, query)` (1 credit) — Pull exact `steel_shapes` (2,113 shapes), `iec_nec_cables`, `nrcs_tr55_cn`, `fhwa_hds5_culverts`, or `manning_roughness`.
-3. `run_engineering_calculation(calculator, params, unit_system="SI"|"US")` (1 credit) — Execute single locked kernel.
+2. `lookup_engineering_standard(catalog, query)` (1 credit) — Pull exact `steel_shapes` (2,113 shapes), `nds_wood_lumber`, `iec_nec_cables`, `nrcs_tr55_cn`, `fhwa_hds5_culverts`, or `manning_roughness`.
+3. `run_engineering_calculation(calculator, params, unit_system="SI"|"US")` (1 credit) — Execute any of 45 locked PE kernels.
 4. `audit_engineering_claim(calculator, params, claimed_outputs, tolerance_pct=2.0)` (5 credits) — Verify external/LLM calculations and obtain `verification_id`.
 5. `run_engineering_chain(chain_name, params, unit_system="SI"|"US")` (5 credits) — Run full coupled chains (`stormwater_site_drainage`, `bridge_hydraulics_scour_foundation`, `rc_building_member_suite`, `substation_iec_power_suite`).
-6. `batch_engineering_audit(jobs)` (15 credits) — Atomic audit of up to 50 multi-discipline checks.
+6. `verify_calculation_book(members)` / `import_fem_csv_to_book(csv_text)` (5 credits) — Parse ETABS/STAAD CSVs & execute Load-Linked 1–15 chapter Calculation Books.
+7. `batch_engineering_audit(jobs)` (15 credits) — Atomic audit of up to 50 multi-discipline checks.
