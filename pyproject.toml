@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "3.5.0"
-description = "Deterministic civil, structural, hydraulic, geotechnical & electrical engineering CLI + MCP bridge — 2,113 AISC/JIS/EN steel shapes, 38 SI/US code kernels, and SHA-256 claim auditor."
+version = "3.8.0"
+description = "Deterministic civil, structural, hydraulic, geotechnical & electrical engineering CLI + MCP bridge — Load-Linked Multi-Member PDF/Word Calculation Books, 2,113 AISC/JIS/EN steel shapes, 38 SI/US code kernels & SHA-256 auditor."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -47,6 +47,7 @@ Homepage = "https://calc.sitepulsefoundry.com/"
 Documentation = "https://calc.sitepulsefoundry.com/mcp/"
 Repository = "https://github.com/inlux-studio/civcalc-verify"
 "Free Samples" = "https://calc.sitepulsefoundry.com/samples/"
+"Calc Book Bundler" = "https://calc.sitepulsefoundry.com/book/"
 "Steel Catalog" = "https://calc.sitepulsefoundry.com/steel/"
 "Bug Tracker" = "https://github.com/inlux-studio/civcalc-verify/issues"
 

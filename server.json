@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "2,113 AISC/JIS/EN steel shapes, 38 SI/US civil/structural kernels, SHA-256 auditor & PE PDF/DOCX.",
-  "version": "3.5.0",
+  "description": "Load-linked PE Calculation Books (PDF/Word), 2,113 AISC/JIS/EN shapes, 38 SI/US kernels & 8 MCP tools.",
+  "version": "3.8.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "3.5.0",
+      "version": "3.8.0",
       "transport": {
         "type": "stdio"
       },

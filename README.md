@@ -12,8 +12,9 @@
 Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), ACI 318-19 size-effect factors (`lambda_s`), FHWA HEC-18 bridge scour equations, or IEC 60364 cable derating. **CivCalc Verify** pairs **2,113 locked AISC v16 / JIS / EN steel shapes** with **38 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
 
 - **Live Web Calculators & 558 AISC/JIS/EN Steel Pages**: https://calc.sitepulsefoundry.com/
-- **Free Live-Formula `.xlsx` Verification Samples (Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
-- **Remote Streamable HTTP MCP Endpoint**: `https://mcp.sitepulsefoundry.com/mcp`
+- **Multi-Member Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
+- **4 Free Zero-Watermark Specimens (PDF Book, Word Book, 2 `.xlsx` — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **Remote Streamable HTTP MCP Endpoint (8 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
 - **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
 
 ---
@@ -41,6 +42,13 @@ civcalc demo calc_bridge_scour_hec18
 civcalc audit calc_bridge_scour_hec18 \
   --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
   --claimed '{"pier_scour_m":1.84}'
+
+# 5. Verify a Load-Linked 4-Member Structural Calculation Book (BM-1 -> BM-2 -> COL-1 -> FTG-1, free!)
+civcalc book-summary --preset rc_building
+
+# 6. Export a numbered PE PDF or Editable Word (.docx) Calculation Book with embedded vector diagrams
+civcalc book-export --preset rc_building --format pdf --out RC_Gravity_Book.pdf
+civcalc book-export --preset rc_building --format docx --out RC_Gravity_Book.docx
 ```
 
 Mint a free **100-credit/month API key** anytime:
@@ -105,17 +113,18 @@ Full benchmark JSON & runner included in [`benchmark/`](benchmark/).
 
 ## Free Verification Samples & Commercial Deliverables
 
-Try before paying — inspect 2 real, macro-free, live-formula `.xlsx` workbooks directly (zero email required):
-- **Free `.xlsx` Verification Pack**: https://calc.sitepulsefoundry.com/samples/
+Try before paying — inspect **4 genuine zero-watermark deliverables** directly (zero email required):
+- **Free 4-Member Load-Linked PDF & Editable Word (`.docx`) Calculation Books + 2 Unlocked `.xlsx` Samples**: https://calc.sitepulsefoundry.com/samples/
+- **Interactive Load-Linked Calculation Book Studio**: https://calc.sitepulsefoundry.com/book/
 - **558 AISC / JIS / EN Steel Design Pages**: https://calc.sitepulsefoundry.com/steel/
 
-Need complete PE-ready editable workbooks, Word/PDF exhibits, and high-volume MCP verification?
+Need complete PE-ready editable workbooks, Load-Linked Word/PDF Calculation Books, and high-volume MCP verification?
 
 | Plan | Price | Included Deliverables | Checkout |
 | :--- | :---: | :--- | :--- |
-| **Free Tier** | `$0` | 100 MCP/API credits/mo, 2,113 steel lookup, 2 free `.xlsx` samples | `civcalc register-free you@domain.com` |
-| **38-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **40 live-formula `.xlsx` workbooks (939 formulas, zero macros)** + 1,000 lifetime API/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
-| **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Clean PE PDF & editable `.docx` exhibits + 38-in-1 Excel Pack | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
+| **Free Tier** | `$0` | 100 MCP/API credits/mo (up to 4 full Multi-Member Books/mo), 2,113 steel lookup, 4 free specimens | `civcalc register-free you@domain.com` |
+| **38-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **40 live-formula `.xlsx` workbooks (939 formulas, zero macros)** + 1,000 lifetime API/Book/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
+| **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Load-Linked Vector PDF & editable `.docx` Calculation Books + 38-in-1 Excel Pack | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
 | **AEC AI Team** | `$99 / mo` | 15,000 credits/mo + 5 seats + 50-job atomic batch audit + 38-in-1 Excel Pack | [Subscribe Team](https://buy.polar.sh/polar_cl_6dEOoZhp2vH2H1klV7Y5aDUqCWAZuBYbT5Rmy0F7Hd9) |
 
 ---

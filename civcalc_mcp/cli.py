@@ -5,6 +5,9 @@ Commands:
   civcalc list                           List all 38 SI/US engineering kernels & 4 chains (free)
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
+  civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
+  civcalc book-export --preset rc_building --format pdf --out book.pdf  Export Vector PDF / Word Book
+  civcalc exhibit <calc> --params '{...}' --format docx --out sheet.docx  Export Single Vector Exhibit
   civcalc register-free you@domain.com   Mint a free 100-credit/mo API key
   civcalc run <calc> --params '{...}'    Execute authenticated kernel with SHA-256 receipt
   civcalc mcp                            Run MCP JSON-RPC 2.0 stdio bridge for Claude/Cursor/Windsurf
@@ -246,6 +249,152 @@ def cmd_audit(
     return 0 if status == 200 else 1
 
 
+DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
+    "rc_building": {
+        "project_title": "4-Story RC Office — Load-Linked Gravity Submittal",
+        "project_no": "STR-2027-01",
+        "members": [
+            {
+                "member_ref": "BM-1",
+                "title": "Continuous Girder FEM (2-Span)",
+                "calculator": "calc_beam_mechanics",
+                "unit_system": "SI",
+                "params": {"spans_m": [6.0, 6.0], "e_mpa": 25000.0, "i_mm4": 4.0e9, "uniform_loads_kn_m": [20.0, 20.0]},
+            },
+            {
+                "member_ref": "BM-2",
+                "title": "ACI 318 RC Beam Flexure & Shear",
+                "calculator": "calc_rc_beam_flexure_shear_401",
+                "unit_system": "SI",
+                "params": {"b_mm": 350.0, "h_mm": 600.0, "cover_mm": 40.0, "fc_mpa": 28.0, "fy_mpa": 420.0, "as_mm2": 1935.0, "mu_kn_m": 90.0, "vu_kn": 75.0, "av_mm2": 142.0, "stirrup_spacing_mm": 150.0},
+                "load_links": [
+                    {"source_ref": "BM-1", "source_output": "m_abs_max_kn_m", "target_param": "mu_kn_m", "multiplier": 1.6, "label": "Factored Girder M_max -> RC Beam Mu"},
+                    {"source_ref": "BM-1", "source_output": "v_max_kn", "target_param": "vu_kn", "multiplier": 1.6, "label": "Factored Girder V_max -> RC Beam Vu"},
+                ],
+            },
+            {
+                "member_ref": "COL-1",
+                "title": "ACI 318 RC Column P-M Interaction",
+                "calculator": "calc_rc_column_pm_interaction_401",
+                "unit_system": "SI",
+                "params": {"b_mm": 500.0, "h_mm": 500.0, "cover_to_bar_center_mm": 65.0, "fc_mpa": 28.0, "fy_mpa": 420.0, "bar_layers": [{"depth_d_mm": 65.0, "area_mm2": 2036.0}, {"depth_d_mm": 435.0, "area_mm2": 2036.0}], "pu_kn": 1200.0, "mu_kn_m": 180.0},
+                "load_links": [
+                    {"source_ref": "BM-1", "source_output": "max_reaction_kn", "target_param": "pu_kn", "multiplier": 8.0, "label": "4-Story x 2-Bay Girder Reaction -> Column Pu"},
+                ],
+            },
+            {
+                "member_ref": "FTG-1",
+                "title": "ACI 318 Spread Footing Punching",
+                "calculator": "calc_rc_footing_punching_shear_401",
+                "unit_system": "SI",
+                "params": {"footing_lx_m": 3.0, "footing_ly_m": 3.0, "thickness_h_mm": 650.0, "cover_mm": 75.0, "col_cx_mm": 500.0, "col_cy_mm": 500.0, "fc_mpa": 28.0, "fy_mpa": 420.0, "pu_kn": 1380.0, "as_x_mm2_m": 1800.0},
+                "load_links": [
+                    {"source_ref": "COL-1", "source_output": "inputs.pu_kn", "target_param": "pu_kn", "multiplier": 1.15, "label": "Column Pu + 15% Self-Weight -> Footing Pu"},
+                ],
+            },
+        ],
+    },
+    "bridge_scour": {
+        "project_title": "Bridge Pier #3 — Load-Linked Hydraulics & Scour Package",
+        "project_no": "BR-2027-03",
+        "members": [
+            {
+                "member_ref": "CH-1",
+                "title": "Approach Open Channel Flow",
+                "calculator": "calc_open_channel_critical_and_normal",
+                "unit_system": "SI",
+                "params": {"q_cms": 12.0, "section_type": "rectangular", "bottom_width_m": 3.0, "bed_slope": 0.002, "manning_n": 0.015},
+            },
+            {
+                "member_ref": "PIER-3",
+                "title": "FHWA HEC-18 Bridge Pier Scour",
+                "calculator": "calc_bridge_scour_hec18",
+                "unit_system": "SI",
+                "params": {"y1_m": 1.59, "v1_ms": 2.51, "pier_width_a_m": 1.8, "pier_length_l_m": 6.0, "nose_shape": "round"},
+                "load_links": [
+                    {"source_ref": "CH-1", "source_output": "y_normal_m", "target_param": "y1_m", "multiplier": 1.0, "label": "Approach yn -> Scour y1"},
+                    {"source_ref": "CH-1", "source_output": "v_normal_ms", "target_param": "v1_ms", "multiplier": 1.0, "label": "Approach Vn -> Scour V1"},
+                ],
+            },
+        ],
+    },
+}
+
+
+def _http_bytes(
+    url: str,
+    *,
+    payload: dict[str, Any],
+    api_key: str = "",
+    timeout: int = 45,
+) -> tuple[int, dict[str, str], bytes]:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Content-Type": "application/json",
+    }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), method="POST", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, dict(resp.headers), resp.read()
+    except urllib.error.HTTPError as he:
+        return he.code, dict(he.headers), he.read()
+
+
+def _load_book_payload(file_path: str, preset: str) -> dict[str, Any]:
+    if file_path:
+        return json.loads(Path(file_path).read_text(encoding="utf-8"))
+    if preset not in DEFAULT_BOOK_PRESETS:
+        raise ValueError(f"Unknown preset '{preset}'. Choose from: {', '.join(sorted(DEFAULT_BOOK_PRESETS))}")
+    return json.loads(json.dumps(DEFAULT_BOOK_PRESETS[preset]))
+
+
+def cmd_book_summary(file_path: str, preset: str, api_base: str) -> int:
+    payload = _load_book_payload(file_path, preset)
+    status, data = _http_json(f"{api_base.rstrip('/')}/api/v1/demo/book/summary", method="POST", payload=payload, timeout=35)
+    print(json.dumps(data, indent=2, ensure_ascii=False), file=sys.stdout if status == 200 else sys.stderr)
+    return 0 if status == 200 else 1
+
+
+def cmd_book_export(file_path: str, preset: str, fmt: str, out_path: str, api_key: str, api_base: str) -> int:
+    if not api_key:
+        print("Error: CIVCALC_API_KEY (or --api-key) is required to export PDF/Word Calculation Books. Run `civcalc register-free you@domain.com` for 100 free credits/mo.", file=sys.stderr)
+        return 2
+    payload = _load_book_payload(file_path, preset)
+    status, hdrs, raw = _http_bytes(f"{api_base.rstrip('/')}/api/v1/book/{fmt.lower()}", payload=payload, api_key=api_key)
+    if status != 200:
+        print(raw.decode("utf-8", errors="replace"), file=sys.stderr)
+        return 1
+    target = Path(out_path)
+    target.write_bytes(raw)
+    bid = hdrs.get("x-civcalc-bundle-id") or hdrs.get("X-CivCalc-Bundle-Id") or "OK"
+    links = hdrs.get("x-civcalc-load-links") or hdrs.get("X-CivCalc-Load-Links") or "0"
+    print(f"Exported {target} ({len(raw):,} bytes) | Bundle: {bid} | Load Links: {links}")
+    return 0
+
+
+def cmd_exhibit(calculator: str, params_json: str, fmt: str, out_path: str, unit_system: str, project_title: str, api_key: str, api_base: str) -> int:
+    if not api_key:
+        print("Error: CIVCALC_API_KEY (or --api-key) is required to export PDF/Word exhibits. Run `civcalc register-free you@domain.com` for 100 free credits/mo.", file=sys.stderr)
+        return 2
+    payload = {
+        "calculator": calculator,
+        "params": json.loads(params_json),
+        "unit_system": unit_system.upper(),
+        "project_title": project_title or f"CivCalc Exhibit — {calculator}",
+    }
+    status, hdrs, raw = _http_bytes(f"{api_base.rstrip('/')}/api/v1/exhibit/{fmt.lower()}", payload=payload, api_key=api_key)
+    if status != 200:
+        print(raw.decode("utf-8", errors="replace"), file=sys.stderr)
+        return 1
+    target = Path(out_path)
+    target.write_bytes(raw)
+    vid = hdrs.get("x-civcalc-verification-id") or hdrs.get("X-CivCalc-Verification-Id") or "OK"
+    print(f"Exported {target} ({len(raw):,} bytes) | Receipt: {vid}")
+    return 0
+
+
 def register_free_key(email: str, api_base: str = DEFAULT_API_BASE) -> int:
     status, data = _http_json(
         f"{api_base.rstrip('/')}/api/v1/keys/register",
@@ -381,6 +530,29 @@ def main(argv: list[str] | None = None) -> None:
     p_au.add_argument("--api-key", default=os.environ.get("CIVCALC_API_KEY", ""))
     p_au.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
 
+    p_bs = sub.add_parser("book-summary", help="Verify a Load-Linked Multi-Member Calculation Book (free, no key)")
+    p_bs.add_argument("--file", default="", help="Path to book JSON payload (optional; uses --preset if omitted)")
+    p_bs.add_argument("--preset", default="rc_building", choices=sorted(DEFAULT_BOOK_PRESETS.keys()))
+    p_bs.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
+
+    p_be = sub.add_parser("book-export", help="Export Load-Linked Multi-Member PE Calculation Book as PDF or Word (.docx)")
+    p_be.add_argument("--file", default="", help="Path to book JSON payload (optional; uses --preset if omitted)")
+    p_be.add_argument("--preset", default="rc_building", choices=sorted(DEFAULT_BOOK_PRESETS.keys()))
+    p_be.add_argument("--format", default="pdf", choices=["pdf", "docx"])
+    p_be.add_argument("--out", required=True, help="Output file path (.pdf or .docx)")
+    p_be.add_argument("--api-key", default=os.environ.get("CIVCALC_API_KEY", ""))
+    p_be.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
+
+    p_ex = sub.add_parser("exhibit", help="Export single-member PE PDF or Editable Word (.docx) with embedded vector diagram")
+    p_ex.add_argument("calculator", help="Exact calculator name")
+    p_ex.add_argument("--params", required=True, help="JSON parameter object")
+    p_ex.add_argument("--format", default="pdf", choices=["pdf", "docx"])
+    p_ex.add_argument("--out", required=True, help="Output file path (.pdf or .docx)")
+    p_ex.add_argument("--unit", default="SI", choices=["SI", "US", "si", "us"])
+    p_ex.add_argument("--title", default="", help="Project title on submittal header")
+    p_ex.add_argument("--api-key", default=os.environ.get("CIVCALC_API_KEY", ""))
+    p_ex.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
+
     p_rg = sub.add_parser("register-free", help="Mint a free 100-credit/mo CivCalc API key")
     p_rg.add_argument("email", help="Email address for your free API key")
     p_rg.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
@@ -400,6 +572,12 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(cmd_run(args.calculator, args.params, args.unit, args.api_key, args.api_base))
     if args.command == "audit":
         raise SystemExit(cmd_audit(args.calculator, args.params, args.claimed, args.tolerance, args.unit, args.api_key, args.api_base))
+    if args.command == "book-summary":
+        raise SystemExit(cmd_book_summary(args.file, args.preset, args.api_base))
+    if args.command == "book-export":
+        raise SystemExit(cmd_book_export(args.file, args.preset, args.format, args.out, args.api_key, args.api_base))
+    if args.command == "exhibit":
+        raise SystemExit(cmd_exhibit(args.calculator, args.params, args.format, args.out, args.unit, args.title, args.api_key, args.api_base))
     if args.command == "register-free":
         raise SystemExit(register_free_key(args.email, api_base=args.api_base))
     if args.command == "mcp":
