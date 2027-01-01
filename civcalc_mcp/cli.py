@@ -347,6 +347,66 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
                     {"source_ref": "JOIST-1", "source_output": "end_reaction_kn", "target_param": "applied_axial_kn", "multiplier": 4.0, "label": "2-Story Roof + Floor Joist Reactions -> Stud P"},
                 ],
             },
+            {
+                "member_ref": "SW-1",
+                "title": "10 ft x 8 ft OSB Seismic Shear Wall & Hold-Down",
+                "calculator": "calc_wood_shear_wall_nds_sdpws",
+                "unit_system": "US",
+                "params": {"wall_length_ft": 10.0, "wall_height_ft": 8.0, "sheathing_nail_spec": "OSB_15_32_8d_4in", "applied_shear_kip": 2.5, "dead_load_kip_ft": 0.25, "hold_down_cap_kip": 6.0},
+            },
+        ],
+    },
+    "steel_warehouse_full": {
+        "project_title": "Steel Warehouse Gravity Load Path — Beam -> Shear Tab -> Column -> Base Plate -> Footing",
+        "project_no": "STL-2027-01",
+        "members": [
+            {
+                "member_ref": "BM-1",
+                "title": "Roof Girder W24x76 (AISC 360 LTB & Shear)",
+                "calculator": "calc_steel_beam_bending_shear_aisc",
+                "unit_system": "US",
+                "params": {"section_name": "W24x76", "d_in": 23.9, "bf_in": 8.99, "tf_in": 0.68, "tw_in": 0.44, "sx_in3": 176.0, "zx_in3": 200.0, "iy_in4": 82.5, "j_in4": 2.68, "cw_in6": 11100.0, "unbraced_lb_ft": 8.0, "fy_ksi": 50.0, "applied_mu_kip_ft": 380.0, "applied_vu_kip": 42.0},
+            },
+            {
+                "member_ref": "CONN-1",
+                "title": "AISC Shear Tab (4x 3/4 in A325-N + 1/4 in Weld)",
+                "calculator": "calc_steel_connection_bolt_weld_aisc",
+                "unit_system": "US",
+                "params": {"bolt_grade": "A325_N", "n_bolts": 4},
+                "load_links": [
+                    {"source_ref": "BM-1", "source_output": "inputs.applied_vu_kn", "target_param": "vu_kn", "multiplier": 1.0, "label": "Beam End Shear Vu -> Shear Tab"},
+                ],
+            },
+            {
+                "member_ref": "COL-1",
+                "title": "Steel Column W14x90 (14 ft, AISC E3)",
+                "calculator": "calc_steel_column_strut_buckling",
+                "unit_system": "US",
+                "params": {"section_name": "W14x90", "area_in2": 26.5, "ix_in4": 999.0, "iy_in4": 362.0, "unbraced_lx_ft": 14.0, "unbraced_ly_ft": 14.0, "fy_ksi": 50.0, "delta_temp_c": 0.0},
+                "load_links": [
+                    {"source_ref": "CONN-1", "source_output": "reaction_transfer_out_kn", "target_param": "applied_axial_kn", "multiplier": 4.0, "label": "4 Framing Beams -> Column Axial Pu"},
+                ],
+            },
+            {
+                "member_ref": "BP-1",
+                "title": "W14x90 Base Plate + 4x 1 in ACI 318 Anchors",
+                "calculator": "calc_steel_base_plate_anchor_aci318",
+                "unit_system": "US",
+                "params": {"mu_kip_ft": 130.0, "vu_kip": 12.0},
+                "load_links": [
+                    {"source_ref": "COL-1", "source_output": "inputs.applied_axial_kn", "target_param": "pu_kn", "multiplier": 1.0, "label": "Column Axial Pu -> Base Plate Bearing"},
+                ],
+            },
+            {
+                "member_ref": "FTG-1",
+                "title": "ACI 318 Spread Footing 10x10 ft (Punching)",
+                "calculator": "calc_rc_footing_punching_shear_401",
+                "unit_system": "US",
+                "params": {"footing_lx_m": 10.0, "footing_ly_m": 10.0, "thickness_h_mm": 24.0, "cover_mm": 3.0, "col_cx_mm": 20.0, "col_cy_mm": 20.0, "fc_ksi": 4.0, "fy_ksi": 60.0, "as_x_mm2_m": 0.85},
+                "load_links": [
+                    {"source_ref": "BP-1", "source_output": "bearing_load_out_kn", "target_param": "pu_kn", "multiplier": 1.0, "label": "Base Plate Bearing -> Footing Pu"},
+                ],
+            },
         ],
     },
 }
@@ -567,7 +627,7 @@ def main(argv: list[str] | None = None) -> None:
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
     p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,113-shape catalog")
 
-    p_ls = sub.add_parser("list", help="List all 38 deterministic SI/US engineering kernels (free)")
+    p_ls = sub.add_parser("list", help="List all 43 deterministic SI/US engineering kernels (free)")
     p_ls.add_argument("--pillar", default="", help="Filter by discipline (hydraulics, structural, geotech, electrical)")
     p_ls.add_argument("--json", action="store_true", help="Output raw JSON")
     p_ls.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))

@@ -9,11 +9,12 @@
 
 **Deterministic Civil, Structural, Hydraulic, Geotechnical & Electrical Engineering Verification Layer + MCP Server for AI Agents & Licensed Engineers.**
 
-Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), ANSI/AWC NDS-2024 wood design values, ACI 318-19 size-effect factors (`lambda_s`), FHWA HEC-18 bridge scour equations, or IEC 60364 cable derating. **CivCalc Verify** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **NDS-2024 lumber grades & sizes**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **40 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
+Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), AISC Design Guide 1 base plates, ACI 318-19 Chapter 17 anchor bolt breakout (`Ncbg`/`Vcbg`), ANSI/AWC NDS-2024 wood beams/studs/shear walls, FHWA HEC-18 bridge scour, or IEC 60364 cable derating. **CivCalc Verify v4.0** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **16 NDS-2024 lumber capacity sheets**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **43 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
 
-- **Live Web Calculators & 558 AISC/JIS/EN Steel Pages**: https://calc.sitepulsefoundry.com/
-- **ETABS/STAAD CSV Importer & Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
-- **5 Free Zero-Watermark Specimens (PDF Book, Word Book, 3 `.xlsx` incl. NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **Live Web Calculators, 558 Steel Sheets & 16 NDS Wood Tables**: https://calc.sitepulsefoundry.com/
+- **ETABS/STAAD CSV Importer & Full-Building Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
+- **6 Free Zero-Watermark Specimens (PDF Book, Word Book, 4 `.xlsx` incl. Base Plate/Anchor Bolts & NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **43-in-1 Unlocked PE Excel Workbook Pack (45 `.xlsx` Files + 1,000 Credits — $19 One-Time, Save $1,170/yr vs ClearCalcs / $1,500/yr vs HILTI PROFIS)**: https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6
 - **Remote Streamable HTTP MCP Endpoint (9 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
 - **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
 
@@ -32,19 +33,19 @@ Run immediately with **zero API key required**:
 civcalc lookup W14x90
 civcalc lookup HSS8x8x1/2
 
-# 2. List all 38 deterministic SI/US engineering kernels & 4 coupled chains
+# 2. List all 43 deterministic SI/US engineering kernels & 4 coupled chains
 civcalc list
 
-# 3. Run a live SHA-256 verified FHWA HEC-18 bridge pier scour calculation
-civcalc demo calc_bridge_scour_hec18
+# 3. Run a live SHA-256 verified AISC Base Plate + ACI 318 Ch. 17 Anchor Bolt check
+civcalc demo calc_steel_base_plate_anchor_aci318 --unit US
 
 # 4. Catch an LLM hallucination (-47.85% error on pier scour)
 civcalc audit calc_bridge_scour_hec18 \
   --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
   --claimed '{"pier_scour_m":1.84}'
 
-# 5. Verify a Load-Linked Structural or NDS-2024 Wood Calculation Book (free!)
-civcalc book-summary --preset rc_building
+# 5. Verify a Full Steel Warehouse (Beam -> Bolt/Weld -> Col -> Base Plate -> Footing) or Wood Residence Book (free!)
+civcalc book-summary --preset steel_warehouse_full
 civcalc book-summary --preset wood_residential
 
 # 6. Import an ETABS / STAAD.Pro / SAP2000 CSV force table & export a Vector PDF / Word Book

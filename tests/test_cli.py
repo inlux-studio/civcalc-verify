@@ -11,7 +11,7 @@ from civcalc_mcp.cli import _extract_jsonrpc_body, _slugify_steel
 
 class TestCivCalcCLI(unittest.TestCase):
     def test_version(self) -> None:
-        self.assertEqual(__version__, "3.9.0")
+        self.assertEqual(__version__, "4.0.0")
 
     def test_slugify_steel(self) -> None:
         self.assertEqual(_slugify_steel("W14x90"), "w14x90")
@@ -25,7 +25,7 @@ class TestCivCalcCLI(unittest.TestCase):
 
     def test_cli_help_and_version(self) -> None:
         r = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--version"], capture_output=True, text=True, check=True)
-        self.assertIn("3.9.0", r.stdout + r.stderr)
+        self.assertIn("4.0.0", r.stdout + r.stderr)
         r2 = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--help"], capture_output=True, text=True, check=True)
         self.assertIn("lookup", r2.stdout)
         self.assertIn("book-summary", r2.stdout)
@@ -44,8 +44,11 @@ class TestCivCalcCLI(unittest.TestCase):
         self.assertEqual(len(br["members"]), 2)
         self.assertTrue(any(m.get("load_links") for m in br["members"]))
         wd = _load_book_payload("", "wood_residential")
-        self.assertEqual(len(wd["members"]), 3)
+        self.assertEqual(len(wd["members"]), 4)
         self.assertTrue(any(m.get("load_links") for m in wd["members"]))
+        sw = _load_book_payload("", "steel_warehouse_full")
+        self.assertEqual(len(sw["members"]), 5)
+        self.assertEqual(sum(len(m.get("load_links") or []) for m in sw["members"]), 4)
 
 
 if __name__ == "__main__":

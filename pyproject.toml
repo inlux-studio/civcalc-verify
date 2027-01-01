@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "3.9.0"
-description = "Deterministic civil, structural, NDS wood, hydraulic, geotech & electrical engineering CLI + MCP bridge — ETABS/STAAD CSV to Load-Linked PDF/Word Calculation Books, 2,113 AISC/JIS/EN steel shapes, 40 SI/US code kernels & SHA-256 auditor."
+version = "4.0.0"
+description = "Deterministic civil, structural, connections (AISC DG1 Base Plate + ACI 318 Ch.17 Anchor Bolts, Shear Tabs), NDS wood/shear wall, hydraulic, geotech & electrical CLI + 9-Tool MCP — ETABS/STAAD CSV Calc Books, 2,113 steel shapes & 43 SI/US kernels."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -17,6 +17,10 @@ keywords = [
   "structural-engineering",
   "aisc",
   "aci-318",
+  "nds",
+  "base-plate",
+  "anchor-bolt",
+  "etabs",
   "asce-7",
   "iec-60364",
   "hydraulics",

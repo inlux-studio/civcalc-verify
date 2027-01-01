@@ -1,0 +1,16 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      civcalcApiKey:
+        type: string
+        title: CivCalc Verify API Key (Optional)
+        description: Optional CivCalc Bearer key (cvc_free_... 100 free credits/mo, cvc_live_..., or Polar CVCPK-/CVCPR-/CVCTM- key). Leave empty to use zero-auth discovery and demo verification.
+        default: ""
+  commandFunction: |-
+    (config) => ({
+      command: "civcalc-mcp",
+      args: [],
+      env: config.civcalcApiKey ? { CIVCALC_API_KEY: config.civcalcApiKey } : {}
+    })
