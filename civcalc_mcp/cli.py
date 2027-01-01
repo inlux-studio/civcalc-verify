@@ -2,7 +2,7 @@
 
 Commands:
   civcalc lookup W14x90                  Instant 2,113-shape AISC/JIS/EN steel lookup (free, no key)
-  civcalc list                           List all 45 SI/US engineering kernels & 4 chains (free)
+  civcalc list                           List all 50 SI/US engineering kernels & 4 chains (free)
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
   civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
@@ -160,7 +160,7 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
     print("-" * 98)
     print(f"Full AISC 360-16 flexure/shear/column buckling page: {shown[0]['web_url']}")
     print(f"Free live-formula .xlsx samples (no signup):         {DEFAULT_WEB_BASE}/samples/")
-    print(f"45-in-1 PE Excel Workbook Pack (47 .xlsx, $19 once): {WORKBOOK_CHECKOUT_URL}")
+    print(f"50-in-1 PE Excel Workbook Pack (52 .xlsx, $19 once): {WORKBOOK_CHECKOUT_URL}")
     return 0
 
 
@@ -459,6 +459,53 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "asce7_lateral_building_complete": {
+        "project_title": "4-Story Seismic Building — ASCE 7-22 Lateral -> Shear Wall -> Beam-Column -> Base Plate -> Flat Slab",
+        "project_no": "LAT-2027-50",
+        "members": [
+            {
+                "member_ref": "LAT-1",
+                "title": "ASCE 7-22 Seismic ELF & Wind MWFRS (4-Story SDC D)",
+                "calculator": "calc_asce7_seismic_wind_loads",
+                "unit_system": "US",
+                "params": {"sds_g": 1.0, "sd1_g": 0.60, "n_stories": 4, "story_height_ft": 12.0, "typical_story_weight_kip": 1011.6, "wind_speed_mph": 115.0},
+            },
+            {
+                "member_ref": "CSW-1",
+                "title": "ACI 318 Ch. 18 RC Core Shear Wall (Linked from ASCE 7-22)",
+                "calculator": "calc_rc_shear_wall_aci318",
+                "unit_system": "US",
+                "params": {"lw_in": 177.2, "tw_in": 11.8, "hw_in": 472.4, "pu_kip": 540.0, "mu_kip_ft": 5530.0},
+                "load_links": [
+                    {"source_ref": "LAT-1", "source_output": "single_line_shear_kn", "target_param": "vu_kn", "multiplier": 1.0, "label": "ASCE 7-22 Single-Line Shear -> RC Shear Wall Vu"},
+                ],
+            },
+            {
+                "member_ref": "BC-1",
+                "title": "AISC 360-22 Ch. H Steel Beam-Column W14x90 (H1-1a + B1)",
+                "calculator": "calc_steel_beam_column_aisc",
+                "unit_system": "US",
+                "params": {"section_name": "W14x90", "pu_kip": 247.3, "mux_kip_ft": 191.8, "muy_kip_ft": 33.2, "vu_kip": 31.5},
+            },
+            {
+                "member_ref": "BP-1",
+                "title": "W14x90 Base Plate + ACI 318 Ch. 17 Anchor Bolts",
+                "calculator": "calc_steel_base_plate_anchor_aci318",
+                "unit_system": "US",
+                "params": {"mu_kip_ft": 130.0, "vu_kip": 12.0},
+                "load_links": [
+                    {"source_ref": "BC-1", "source_output": "inputs.pu_kn", "target_param": "pu_kn", "multiplier": 1.0, "label": "Beam-Column Pu -> Base Plate Bearing"},
+                ],
+            },
+            {
+                "member_ref": "FS-1",
+                "title": "ACI 318-19 Flat Slab Punching & Stud Rails (9 in Slab)",
+                "calculator": "calc_rc_two_way_slab_punching_aci318",
+                "unit_system": "US",
+                "params": {"column_location": "interior", "slab_thick_h_in": 9.0, "vu_kip": 116.9, "msc_kip_ft": 70.1},
+            },
+        ],
+    },
 }
 
 
@@ -677,7 +724,7 @@ def main(argv: list[str] | None = None) -> None:
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
     p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,113-shape catalog")
 
-    p_ls = sub.add_parser("list", help="List all 45 deterministic SI/US engineering kernels (free)")
+    p_ls = sub.add_parser("list", help="List all 50 deterministic SI/US engineering kernels (free)")
     p_ls.add_argument("--pillar", default="", help="Filter by discipline (hydraulics, structural, geotech, electrical)")
     p_ls.add_argument("--json", action="store_true", help="Output raw JSON")
     p_ls.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))

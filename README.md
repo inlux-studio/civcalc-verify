@@ -9,12 +9,12 @@
 
 **Deterministic Civil, Structural, Hydraulic, Geotechnical & Electrical Engineering Verification Layer + MCP Server for AI Agents & Licensed Engineers.**
 
-Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), AISC 360-22 Ch. I composite steel beams (`Qn`/`I_LB`), ACI 318-19 Ch. 18 RC shear walls (`SBE`), AISC Design Guide 1 base plates, ACI 318 Ch. 17 anchor bolts, ANSI/AWC NDS-2024 wood beams/studs/shear walls, FHWA HEC-18 bridge scour, or IEC 60364 cable derating. **CivCalc Verify v4.1** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **16 NDS-2024 lumber capacity sheets**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **45 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
+Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), AISC 360-22 Ch. I composite steel beams (`Qn`/`I_LB`), ACI 318-19 Ch. 18 RC shear walls (`SBE`), AISC Design Guide 1 base plates, ACI 318 Ch. 17 anchor bolts, ANSI/AWC NDS-2024 wood beams/studs/shear walls, FHWA HEC-18 bridge scour, or IEC 60364 cable derating. **CivCalc Verify v4.2** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **16 NDS-2024 lumber capacity sheets**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **50 bidirectional SI/US physics kernels** (incl. **ASCE 7-22 Seismic ELF & Wind MWFRS**, **AISC 360-22 Ch. H Steel Beam-Column**, **TMS 402-22 Reinforced CMU Wall**, **AISC DG11 Floor Vibration**, **ACI 318-19 Flat Slab Punching & Stud Rails**, **AISC Ch. I Composite Beams**, **ACI 318 Ch. 18 RC Shear Walls & SBE**, **AISC DG1 Base Plates & Anchors**, and **NDS-2024 Wood**) and tamper-evident **SHA-256 verification receipts**.
 
 - **Live Web Calculators, 558 Steel Sheets & 16 NDS Wood Tables**: https://calc.sitepulsefoundry.com/
 - **ETABS/STAAD CSV Importer & Full-Building Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
-- **7 Free Zero-Watermark Specimens (PDF Book, Word Book, 5 `.xlsx` incl. Composite Steel Beam, Base Plate/Anchor Bolts & NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
-- **45-in-1 Unlocked PE Excel Workbook Pack (47 `.xlsx` Files + 1,000 Credits — $19 One-Time, Save $1,170/yr vs ClearCalcs / $1,500/yr vs HILTI PROFIS)**: https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6
+- **8 Free Zero-Watermark Specimens (PDF Book, Word Book, 6 `.xlsx` incl. ASCE 7-22 Seismic/Wind, Composite Steel Beam, Base Plate/Anchor Bolts & NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **50-in-1 Unlocked PE Excel Workbook Pack (52 `.xlsx` Files + 1,000 Credits — $19 One-Time, Save $1,170/yr vs ClearCalcs / $1,500/yr vs HILTI PROFIS)**: https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6
 - **Remote Streamable HTTP MCP Endpoint (9 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
 - **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
 
@@ -33,21 +33,22 @@ Run immediately with **zero API key required**:
 civcalc lookup W14x90
 civcalc lookup HSS8x8x1/2
 
-# 2. List all 45 deterministic SI/US engineering kernels & 4 coupled chains
+# 2. List all 50 deterministic SI/US engineering kernels & 4 coupled chains
 civcalc list
 
-# 3. Run a live SHA-256 verified AISC Composite Steel Beam or ACI 318 RC Shear Wall check
+# 3. Run a live SHA-256 verified ASCE 7-22 Seismic/Wind, AISC Beam-Column, or Composite Beam check
+civcalc demo calc_asce7_seismic_wind_loads --unit US
+civcalc demo calc_steel_beam_column_aisc --unit US
 civcalc demo calc_steel_composite_beam_aisc --unit US
-civcalc demo calc_rc_shear_wall_aci318 --unit US
 
 # 4. Catch an LLM hallucination (-47.85% error on pier scour)
 civcalc audit calc_bridge_scour_hec18 \
   --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
   --claimed '{"pier_scour_m":1.84}'
 
-# 5. Verify Commercial Composite + RC Core Wall or Full Steel Warehouse Book (free!)
+# 5. Verify ASCE 7-22 Lateral Building, Commercial Composite + Core Wall, or Steel Warehouse Book (free!)
+civcalc book-summary --preset asce7_lateral_building_complete
 civcalc book-summary --preset commercial_composite_core
-civcalc book-summary --preset steel_warehouse_full
 
 # 6. Import an ETABS / STAAD.Pro / SAP2000 CSV force table & export a Vector PDF / Word Book
 civcalc book-import etabs_forces.csv --format pdf --out Frame_Calc_Book.pdf

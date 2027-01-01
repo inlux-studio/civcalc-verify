@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "45 SI/US PE kernels: Composite Beams, RC Shear Walls, Base Plates, NDS Wood, ETABS CSV & MCP.",
-  "version": "4.1.0",
+  "description": "50 SI/US PE kernels: ASCE 7-22 Lateral, Beam-Column, CMU, DG11, Flat Slab, Composite, Shear Walls & MCP.",
+  "version": "4.2.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "4.1.0",
+      "version": "4.2.0",
       "transport": {
         "type": "stdio"
       },
