@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "Load-linked PE Calculation Books (PDF/Word), 2,113 AISC/JIS/EN shapes, 38 SI/US kernels & 8 MCP tools.",
+  "description": "Load-linked PE Calculation Books (PDF/Word), 2,113 AISC/JIS/EN shapes, 38 SI/US kernels & MCP.",
   "version": "3.8.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
