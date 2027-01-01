@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "Load-linked PE Calculation Books (PDF/Word), 2,113 AISC/JIS/EN shapes, 38 SI/US kernels & MCP.",
-  "version": "3.8.0",
+  "description": "ETABS/STAAD CSV Calc Books, NDS-2024 Wood, 2,113 steel shapes, 40 SI/US kernels & 9-tool MCP.",
+  "version": "3.9.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "3.8.0",
+      "version": "3.9.0",
       "transport": {
         "type": "stdio"
       },

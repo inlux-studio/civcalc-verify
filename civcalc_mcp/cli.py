@@ -6,6 +6,7 @@ Commands:
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
   civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
+  civcalc book-import forces.csv         Import ETABS/STAAD/CSV force table into Verified Book (PDF/DOCX)
   civcalc book-export --preset rc_building --format pdf --out book.pdf  Export Vector PDF / Word Book
   civcalc exhibit <calc> --params '{...}' --format docx --out sheet.docx  Export Single Vector Exhibit
   civcalc register-free you@domain.com   Mint a free 100-credit/mo API key
@@ -318,6 +319,36 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "wood_residential": {
+        "project_title": "North American Residential Wood Framing — NDS-2024 Calculation Book",
+        "project_no": "WD-2027-04",
+        "members": [
+            {
+                "member_ref": "JOIST-1",
+                "title": "2x10 DF-L No.2 Floor Joist (12 ft)",
+                "calculator": "calc_wood_beam_nds",
+                "unit_system": "US",
+                "params": {"b_in": 1.5, "d_in": 9.25, "n_plies": 1, "span_ft": 12.0, "uniform_load_kip_ft": 0.075, "species_grade": "DF-L_No2"},
+            },
+            {
+                "member_ref": "HDR-1",
+                "title": "Double (2) 2x12 DF-L No.2 Window Header",
+                "calculator": "calc_wood_beam_nds",
+                "unit_system": "US",
+                "params": {"b_in": 1.5, "d_in": 11.25, "n_plies": 2, "span_ft": 10.0, "uniform_load_kip_ft": 0.28, "species_grade": "DF-L_No2", "load_duration": "snow", "repetitive_member": False},
+            },
+            {
+                "member_ref": "STUD-1",
+                "title": "2x6 DF-L No.2 Exterior Wind Bearing Stud",
+                "calculator": "calc_wood_column_stud_nds",
+                "unit_system": "US",
+                "params": {"b_in": 1.5, "d_in": 5.5, "unbraced_lx_ft": 10.0, "unbraced_ly_ft": 1.0, "applied_axial_kip": 2.5, "lateral_wind_psf": 25.0, "species_grade": "DF-L_No2"},
+                "load_links": [
+                    {"source_ref": "JOIST-1", "source_output": "end_reaction_kn", "target_param": "applied_axial_kn", "multiplier": 4.0, "label": "2-Story Roof + Floor Joist Reactions -> Stud P"},
+                ],
+            },
+        ],
+    },
 }
 
 
@@ -355,6 +386,40 @@ def cmd_book_summary(file_path: str, preset: str, api_base: str) -> int:
     status, data = _http_json(f"{api_base.rstrip('/')}/api/v1/demo/book/summary", method="POST", payload=payload, timeout=35)
     print(json.dumps(data, indent=2, ensure_ascii=False), file=sys.stdout if status == 200 else sys.stderr)
     return 0 if status == 200 else 1
+
+
+def cmd_book_import(csv_path: str, unit_system: str, fmt: str, out_path: str, title: str, api_key: str, api_base: str) -> int:
+    csv_text = Path(csv_path).read_text(encoding="utf-8-sig")
+    body = {
+        "csv_text": csv_text,
+        "unit_system": unit_system.upper(),
+        "project_title": title or f"FEM Import — {Path(csv_path).stem}",
+    }
+    endpoint = f"{api_base.rstrip('/')}/api/v1/book/import-csv" if api_key else f"{api_base.rstrip('/')}/api/v1/demo/book/import-csv"
+    status, data = _http_json(endpoint, method="POST", payload=body, api_key=api_key, timeout=40)
+    if status != 200 or not isinstance(data, dict):
+        print(json.dumps(data, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    if fmt == "summary":
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return 0
+    if not api_key:
+        print("Error: CIVCALC_API_KEY (or --api-key) is required to export PDF/Word Calculation Books.", file=sys.stderr)
+        return 2
+    if not out_path:
+        out_path = f"{Path(csv_path).stem}_book.{fmt}"
+    book_payload = {
+        "project_title": body["project_title"],
+        "members": data.get("members") or [],
+    }
+    st2, hdrs, raw = _http_bytes(f"{api_base.rstrip('/')}/api/v1/book/{fmt.lower()}", payload=book_payload, api_key=api_key)
+    if st2 != 200:
+        print(raw.decode("utf-8", errors="replace"), file=sys.stderr)
+        return 1
+    Path(out_path).write_bytes(raw)
+    bid = hdrs.get("x-civcalc-bundle-id") or hdrs.get("X-CivCalc-Bundle-Id") or "OK"
+    print(f"Imported {len(book_payload['members'])} members & exported {out_path} ({len(raw):,} bytes) | Bundle: {bid}")
+    return 0
 
 
 def cmd_book_export(file_path: str, preset: str, fmt: str, out_path: str, api_key: str, api_base: str) -> int:
@@ -535,6 +600,15 @@ def main(argv: list[str] | None = None) -> None:
     p_bs.add_argument("--preset", default="rc_building", choices=sorted(DEFAULT_BOOK_PRESETS.keys()))
     p_bs.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
 
+    p_bi = sub.add_parser("book-import", help="Import ETABS / STAAD.Pro / SAP2000 CSV/TSV force table into a Calculation Book")
+    p_bi.add_argument("csv_file", help="Path to exported CSV/TSV member force table")
+    p_bi.add_argument("--unit", default="AUTO", choices=["AUTO", "SI", "US", "auto", "si", "us"])
+    p_bi.add_argument("--format", default="summary", choices=["summary", "pdf", "docx"])
+    p_bi.add_argument("--out", default="", help="Output file path when --format pdf or docx")
+    p_bi.add_argument("--title", default="", help="Project title for cover sheet")
+    p_bi.add_argument("--api-key", default=os.environ.get("CIVCALC_API_KEY", ""))
+    p_bi.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
+
     p_be = sub.add_parser("book-export", help="Export Load-Linked Multi-Member PE Calculation Book as PDF or Word (.docx)")
     p_be.add_argument("--file", default="", help="Path to book JSON payload (optional; uses --preset if omitted)")
     p_be.add_argument("--preset", default="rc_building", choices=sorted(DEFAULT_BOOK_PRESETS.keys()))
@@ -574,6 +648,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(cmd_audit(args.calculator, args.params, args.claimed, args.tolerance, args.unit, args.api_key, args.api_base))
     if args.command == "book-summary":
         raise SystemExit(cmd_book_summary(args.file, args.preset, args.api_base))
+    if args.command == "book-import":
+        raise SystemExit(cmd_book_import(args.csv_file, args.unit, args.format, args.out, args.title, args.api_key, args.api_base))
     if args.command == "book-export":
         raise SystemExit(cmd_book_export(args.file, args.preset, args.format, args.out, args.api_key, args.api_base))
     if args.command == "exhibit":

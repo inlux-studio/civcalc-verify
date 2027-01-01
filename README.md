@@ -9,12 +9,12 @@
 
 **Deterministic Civil, Structural, Hydraulic, Geotechnical & Electrical Engineering Verification Layer + MCP Server for AI Agents & Licensed Engineers.**
 
-Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), ACI 318-19 size-effect factors (`lambda_s`), FHWA HEC-18 bridge scour equations, or IEC 60364 cable derating. **CivCalc Verify** pairs **2,113 locked AISC v16 / JIS / EN steel shapes** with **38 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
+Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), ANSI/AWC NDS-2024 wood design values, ACI 318-19 size-effect factors (`lambda_s`), FHWA HEC-18 bridge scour equations, or IEC 60364 cable derating. **CivCalc Verify** pairs **2,113 locked AISC v16 / JIS / EN steel shapes**, **NDS-2024 lumber grades & sizes**, and an **ETABS / STAAD.Pro / SAP2000 CSV batch importer** with **40 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
 
 - **Live Web Calculators & 558 AISC/JIS/EN Steel Pages**: https://calc.sitepulsefoundry.com/
-- **Multi-Member Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
-- **4 Free Zero-Watermark Specimens (PDF Book, Word Book, 2 `.xlsx` — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
-- **Remote Streamable HTTP MCP Endpoint (8 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
+- **ETABS/STAAD CSV Importer & Load-Linked Calculation Book Bundler (PDF & Word `.docx`)**: https://calc.sitepulsefoundry.com/book/
+- **5 Free Zero-Watermark Specimens (PDF Book, Word Book, 3 `.xlsx` incl. NDS Wood — Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **Remote Streamable HTTP MCP Endpoint (9 Tools)**: `https://mcp.sitepulsefoundry.com/mcp`
 - **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
 
 ---
@@ -43,10 +43,14 @@ civcalc audit calc_bridge_scour_hec18 \
   --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
   --claimed '{"pier_scour_m":1.84}'
 
-# 5. Verify a Load-Linked 4-Member Structural Calculation Book (BM-1 -> BM-2 -> COL-1 -> FTG-1, free!)
+# 5. Verify a Load-Linked Structural or NDS-2024 Wood Calculation Book (free!)
 civcalc book-summary --preset rc_building
+civcalc book-summary --preset wood_residential
 
-# 6. Export a numbered PE PDF or Editable Word (.docx) Calculation Book with embedded vector diagrams
+# 6. Import an ETABS / STAAD.Pro / SAP2000 CSV force table & export a Vector PDF / Word Book
+civcalc book-import etabs_forces.csv --format pdf --out Frame_Calc_Book.pdf
+
+# 7. Export a numbered PE PDF or Editable Word (.docx) Calculation Book with embedded vector diagrams
 civcalc book-export --preset rc_building --format pdf --out RC_Gravity_Book.pdf
 civcalc book-export --preset rc_building --format docx --out RC_Gravity_Book.docx
 ```
@@ -123,7 +127,7 @@ Need complete PE-ready editable workbooks, Load-Linked Word/PDF Calculation Book
 | Plan | Price | Included Deliverables | Checkout |
 | :--- | :---: | :--- | :--- |
 | **Free Tier** | `$0` | 100 MCP/API credits/mo (up to 4 full Multi-Member Books/mo), 2,113 steel lookup, 4 free specimens | `civcalc register-free you@domain.com` |
-| **38-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **40 live-formula `.xlsx` workbooks (939 formulas, zero macros)** + 1,000 lifetime API/Book/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
+| **40-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **42 live-formula `.xlsx` workbooks (1,000+ formulas, incl. NDS-2024 Wood, zero macros)** + 1,000 lifetime API/Book/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
 | **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Load-Linked Vector PDF & editable `.docx` Calculation Books + 38-in-1 Excel Pack | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
 | **AEC AI Team** | `$99 / mo` | 15,000 credits/mo + 5 seats + 50-job atomic batch audit + 38-in-1 Excel Pack | [Subscribe Team](https://buy.polar.sh/polar_cl_6dEOoZhp2vH2H1klV7Y5aDUqCWAZuBYbT5Rmy0F7Hd9) |
 
