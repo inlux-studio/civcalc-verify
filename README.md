@@ -1,0 +1,129 @@
+<!-- mcp-name: com.sitepulsefoundry.calc/civcalc-verify -->
+
+# CivCalc Verify by INLUX (`inlux-civcalc`)
+
+[![PyPI version](https://img.shields.io/pypi/v/inlux-civcalc.svg)](https://pypi.org/project/inlux-civcalc/)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-ACTIVE-10b981)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.sitepulsefoundry.calc/civcalc-verify)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-3776ab.svg)](https://www.python.org/)
+
+**Deterministic Civil, Structural, Hydraulic, Geotechnical & Electrical Engineering Verification Layer + MCP Server for AI Agents & Licensed Engineers.**
+
+Stop LLMs from hallucinating AISC steel section properties (`J`, `Cw`, `Zx`), ACI 318-19 size-effect factors (`lambda_s`), FHWA HEC-18 bridge scour equations, or IEC 60364 cable derating. **CivCalc Verify** pairs **2,113 locked AISC v16 / JIS / EN steel shapes** with **38 bidirectional SI/US physics kernels** and tamper-evident **SHA-256 verification receipts**.
+
+- **Live Web Calculators & 558 AISC/JIS/EN Steel Pages**: https://calc.sitepulsefoundry.com/
+- **Free Live-Formula `.xlsx` Verification Samples (Zero Signup)**: https://calc.sitepulsefoundry.com/samples/
+- **Remote Streamable HTTP MCP Endpoint**: `https://mcp.sitepulsefoundry.com/mcp`
+- **Official Global MCP Registry ID**: `com.sitepulsefoundry.calc/civcalc-verify`
+
+---
+
+## 30-Second Quickstart (Zero Dependencies)
+
+```bash
+pip install inlux-civcalc
+```
+
+Run immediately with **zero API key required**:
+
+```bash
+# 1. Instant lookup across 2,113 AISC v16 / JIS / EN steel shapes (US + SI)
+civcalc lookup W14x90
+civcalc lookup HSS8x8x1/2
+
+# 2. List all 38 deterministic SI/US engineering kernels & 4 coupled chains
+civcalc list
+
+# 3. Run a live SHA-256 verified FHWA HEC-18 bridge pier scour calculation
+civcalc demo calc_bridge_scour_hec18
+
+# 4. Catch an LLM hallucination (-47.85% error on pier scour)
+civcalc audit calc_bridge_scour_hec18 \
+  --params '{"y1_m":4.0,"v1_ms":2.5,"pier_width_a_m":1.8,"pier_length_l_m":6.0,"nose_shape":"round"}' \
+  --claimed '{"pier_scour_m":1.84}'
+```
+
+Mint a free **100-credit/month API key** anytime:
+
+```bash
+civcalc register-free you@domain.com
+```
+
+---
+
+## Connect to Claude Desktop, Cursor, Windsurf & AI Agents
+
+### Option A — Remote Streamable HTTP MCP (Zero Local Install)
+
+```json
+{
+  "mcpServers": {
+    "civcalc-verify": {
+      "url": "https://mcp.sitepulsefoundry.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_CIVCALC_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### Option B — Local Stdio MCP Bridge (`inlux-civcalc`)
+
+```json
+{
+  "mcpServers": {
+    "civcalc-verify": {
+      "command": "uvx",
+      "args": ["--from", "inlux-civcalc", "civcalc-mcp"],
+      "env": {
+        "CIVCALC_API_KEY": "YOUR_CIVCALC_API_KEY"
+      }
+    }
+  }
+}
+```
+
+---
+
+## Proven Against Real LLM Engineering Hallucinations (12/12 Benchmark)
+
+| Case | Code / Domain | Common LLM Failure Mode | CivCalc Ground Truth |
+| :--- | :--- | :--- | :--- |
+| `B01` | FHWA HEC-18 Skew Pier Scour | Omits skew amplification `K2` | `pier_scour_m = 4.32 m` |
+| `B02` | FHWA HEC-18 US Customary | Mixes `g = 9.81 m/s²` with `ft/s` | `3.5254 m` (`0.0000%` SI/US drift) |
+| `B03` | ACI 318-19 High-Strength Beam | Hardcodes `beta1 = 0.85` at 42 MPa | `phi*Mn = 477.38 kN·m` |
+| `B04` | ACI 318-19 Deep Spread Footing | Omits Sec. 22.5.5.1.3 `lambda_s` | `lambda_s = 0.630943` |
+| `B06` | AISC 360-16 `W24x76` LTB | Hallucinates `J` & `Cw` by 20–300% | `phi*Mn = 772.85 kN·m` |
+| `B09` | IEC 60364-5-52 Cable Sizing | Misses ambient × grouping derating | `70.0 mm²` Cu XLPE 90°C |
+| `B11` | Adversarial Claim Audit | Blindly trusts fabricated memo value | `DISCREPANCY_FOUND (-47.85%)` |
+| `B12` | 7-Step Stormwater Chain | Breaks mass balance across handoffs | `Q_out = 2.141 m³/s`, `D50 = 0.0313 m` |
+
+Full benchmark JSON & runner included in [`benchmark/`](benchmark/).
+
+---
+
+## Free Verification Samples & Commercial Deliverables
+
+Try before paying — inspect 2 real, macro-free, live-formula `.xlsx` workbooks directly (zero email required):
+- **Free `.xlsx` Verification Pack**: https://calc.sitepulsefoundry.com/samples/
+- **558 AISC / JIS / EN Steel Design Pages**: https://calc.sitepulsefoundry.com/steel/
+
+Need complete PE-ready editable workbooks, Word/PDF exhibits, and high-volume MCP verification?
+
+| Plan | Price | Included Deliverables | Checkout |
+| :--- | :---: | :--- | :--- |
+| **Free Tier** | `$0` | 100 MCP/API credits/mo, 2,113 steel lookup, 2 free `.xlsx` samples | `civcalc register-free you@domain.com` |
+| **38-in-1 PE Excel Pack + 1,000 Credits** | **`$19` one-time** | All **40 live-formula `.xlsx` workbooks (939 formulas, zero macros)** + 1,000 lifetime API/MCP credits | [Get $19 Pack](https://buy.polar.sh/polar_cl_KJeGLVkunFjeAiYxpR3DW4Il8lyp6LwVfDMto0ms4q6) |
+| **Builder Pro** | `$29 / mo` | 2,500 credits/mo + Clean PE PDF & editable `.docx` exhibits + 38-in-1 Excel Pack | [Subscribe Pro](https://buy.polar.sh/polar_cl_88JFAvyadaaiFZ7eLlsfJgdUSmk83l6so4IEI0639UD) |
+| **AEC AI Team** | `$99 / mo` | 15,000 credits/mo + 5 seats + 50-job atomic batch audit + 38-in-1 Excel Pack | [Subscribe Team](https://buy.polar.sh/polar_cl_6dEOoZhp2vH2H1klV7Y5aDUqCWAZuBYbT5Rmy0F7Hd9) |
+
+---
+
+## Agent Skill (`SKILL.md`)
+
+Drop [`SKILL.md`](SKILL.md) into Claude Code, Cursor, Codex, or Antigravity so your coding/engineering agent automatically routes steel tables, concrete/hydraulic/geotech calculations, and claim audits through deterministic SHA-256 verification.
+
+## License
+
+MIT License — see [LICENSE](LICENSE). Built by **INLUX** (`https://calc.sitepulsefoundry.com/`).

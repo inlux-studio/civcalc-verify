@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inlux-civcalc"
+version = "3.5.0"
+description = "Deterministic civil, structural, hydraulic, geotechnical & electrical engineering CLI + MCP bridge — 2,113 AISC/JIS/EN steel shapes, 38 SI/US code kernels, and SHA-256 claim auditor."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{name = "INLUX", email = "support@sitepulsefoundry.com"}]
+keywords = [
+  "mcp",
+  "mcp-server",
+  "civil-engineering",
+  "structural-engineering",
+  "aisc",
+  "aci-318",
+  "asce-7",
+  "iec-60364",
+  "hydraulics",
+  "hec-18",
+  "geotechnical",
+  "ai-agent",
+  "claude",
+  "cursor",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://calc.sitepulsefoundry.com/"
+Documentation = "https://calc.sitepulsefoundry.com/mcp/"
+Repository = "https://github.com/inlux-studio/civcalc-verify"
+"Free Samples" = "https://calc.sitepulsefoundry.com/samples/"
+"Steel Catalog" = "https://calc.sitepulsefoundry.com/steel/"
+"Bug Tracker" = "https://github.com/inlux-studio/civcalc-verify/issues"
+
+[project.scripts]
+civcalc = "civcalc_mcp.cli:main"
+civcalc-mcp = "civcalc_mcp.cli:main_mcp"
+
+[tool.setuptools.packages.find]
+include = ["civcalc_mcp*"]

@@ -1,0 +1,115 @@
+{
+  "benchmark": "CivCalc Verify Deterministic AEC Benchmark v3.0",
+  "total_cases": 12,
+  "civcalc_verified_cases": 12,
+  "cases": [
+    {
+      "id": "B01_HEC18_Skew_Pier_Scour",
+      "domain": "Hydraulics & Scour",
+      "prompt": "FHWA HEC-18 local scour on a 1.8 m x 6.0 m round-nose pier at 20 deg skew angle (y1=4.0 m, V1=2.5 m/s).",
+      "pitfall": "Omits L/a skew amplification K2 = (cos(theta) + (L/a)*sin(theta))^0.65 or uses wrong K1 under >5 deg skew.",
+      "ground_truth": "pier_scour_m = 4.32",
+      "receipt": "cvc_ver_41d68a424814c671",
+      "passed": true
+    },
+    {
+      "id": "B02_HEC18_US_Customary_Bridge",
+      "domain": "Hydraulics & Scour (US)",
+      "prompt": "FHWA HEC-18 pier scour in US Customary units (y1=13.12 ft, V1=8.20 ft/s, a=5.90 ft, L=19.68 ft, round nose).",
+      "pitfall": "Mixes g = 9.81 m/s^2 with ft/s inputs when computing Froude number Fr1.",
+      "ground_truth": "pier_scour_m = 3.5254",
+      "receipt": "cvc_ver_c6bf73150ef6267e",
+      "passed": true
+    },
+    {
+      "id": "B03_ACI318_HighStrength_Beam_Beta1",
+      "domain": "Structural Concrete",
+      "prompt": "ACI 318-19 RC beam (350x600 mm, f'c=42 MPa, fy=420 MPa, As=2545 mm^2) flexural capacity phi*Mn.",
+      "pitfall": "Hardcodes beta1=0.85 instead of 0.75 for f'c=42 MPa and misses phi transition check.",
+      "ground_truth": "phi_mn_kn_m = 477.3752",
+      "receipt": "cvc_ver_8bd2a145734843e4",
+      "passed": true
+    },
+    {
+      "id": "B04_ACI318_Footing_SizeEffect_LambdaS",
+      "domain": "Structural Foundations",
+      "prompt": "ACI 318-19 deep spread footing (4.5x4.5 m, h=1100 mm, col=750x750 mm, Pu=5400 kN) two-way punching shear.",
+      "pitfall": "Omits ACI 318-19 Sec. 22.5.5.1.3 size-effect reduction factor lambda_s = sqrt(2/(1+0.004*d)) < 1.0.",
+      "ground_truth": "lambda_s = 0.630943",
+      "receipt": "cvc_ver_e8c71d80b82a864b",
+      "passed": true
+    },
+    {
+      "id": "B05_ACI318_Column_Biaxial_PM",
+      "domain": "Advanced Structural",
+      "prompt": "Strain-compatible 500x500 mm RC column P-M capacity at Pu=1500 kN with concrete displacement deduction.",
+      "pitfall": "Uses crude linear interpolation instead of piecewise strain compatibility with 0.85*f'c steel displacement.",
+      "ground_truth": "phi_mn_at_pu_kn_m = 487.4567",
+      "receipt": "cvc_ver_d729adf8540f096d",
+      "passed": true
+    },
+    {
+      "id": "B06_AISC360_W24x76_Lookup_And_LTB",
+      "domain": "Structural Steel",
+      "prompt": "Look up exact AISC v16 W24x76 properties (J, Cw, Zx, Iy) and verify 4.5 m unbraced LTB flexural capacity.",
+      "pitfall": "Hallucinates torsional constant J and warping constant Cw by 20-300% from memory.",
+      "ground_truth": "design_flexural_capacity_kn_m = 772.8497",
+      "receipt": "cvc_ver_9a23ed4fbd3985c4",
+      "passed": true
+    },
+    {
+      "id": "B07_AISC360_Thermal_Strut_Buckling",
+      "domain": "Deep Excavation Steel",
+      "prompt": "H350x350x12x19 excavation strut (L=5 m, P=1400 kN, dT=20 C) buckling utilization under thermal load.",
+      "pitfall": "Confuses mm^4 vs 10^6 mm^4 or forgets restrained thermal axial increment.",
+      "ground_truth": "design_capacity_kn = 2197.5007",
+      "receipt": "cvc_ver_05cdf12df8e11979",
+      "passed": true
+    },
+    {
+      "id": "B08_NCEER_Liquefaction_SPT",
+      "domain": "Seismic Geotechnical",
+      "prompt": "NCEER SPT liquefaction factor of safety FL and Iwasaki PL for 2-layer coastal sand (PGA=0.28g, Mw=7.5, GWT=1.5 m).",
+      "pitfall": "Skips fines-content (N1)60cs adjustment or magnitude scaling factor MSF.",
+      "ground_truth": "pl_iwasaki = 20.3751",
+      "receipt": "cvc_ver_644273f345fd1a6a",
+      "passed": true
+    },
+    {
+      "id": "B09_IEC60364_Derated_Cable_AutoSize",
+      "domain": "Electrical IEC",
+      "prompt": "IEC 60364-5-52 minimum copper XLPE 90C cable for 120 A, 400 V 3-phase, 95 m, 40 C ambient, 4 bundled circuits.",
+      "pitfall": "Forgets Table B.52.14 temp (0.91) x Table B.52.17 grouping (0.65) compound derating.",
+      "ground_truth": "selected_wire_mm2 = 70.0",
+      "receipt": "cvc_ver_b821e74bceedb1d8",
+      "passed": true
+    },
+    {
+      "id": "B10_IEC60909_Substation_Fault_Icu",
+      "domain": "Electrical IEC",
+      "prompt": "1500 kVA 20kV/400V (Z=6%) transformer + 500 MVA utility + 500 kVA motors short-circuit Ik'' & breaker Icu.",
+      "pitfall": "Omits c_max=1.05 voltage factor, utility source impedance, or 4x motor contribution.",
+      "ground_truth": "ik_total_symmetrical_ka = 38.97",
+      "receipt": "cvc_ver_7baf1e49ce9793d9",
+      "passed": true
+    },
+    {
+      "id": "B11_Adversarial_Claim_Audit",
+      "domain": "AI Verification Gate",
+      "prompt": "Audit a hallucinated pier scour claim of 1.84 m against FHWA HEC-18 deterministic truth (3.528 m).",
+      "pitfall": "Blindly trusts fabricated numbers in draft engineering memos without recomputation.",
+      "ground_truth": "DISCREPANCY_FOUND (error -47.85%)",
+      "receipt": "cvc_ver_4de17b691aaac4a5",
+      "passed": true
+    },
+    {
+      "id": "B12_Stormwater_7Step_Chain",
+      "domain": "Multi-Discipline Chain",
+      "prompt": "Execute full 7-step stormwater chain (Tc -> IDF -> SCS-CN -> UH -> Modified Puls -> HDS-5 -> Riprap).",
+      "pitfall": "Breaks mass/flow conservation across coupled hydrologic and hydraulic handoffs.",
+      "ground_truth": "7 coupled steps -> Q_out=2.141 m3/s, D50=0.0313 m",
+      "receipt": "cvc_ver_a49226e9f8a2ea4c",
+      "passed": true
+    }
+  ]
+}
