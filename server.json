@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "Auto-Size optimizer (7 modes), 58 US/EU/CA PE kernels, 60/60 dual-unit Excel & 10-tool MCP.",
-  "version": "4.8.0",
+  "description": "Auto-Size optimizer (7 modes), 60 US/EU/CA PE kernels (AISC 358 BUEP/WUF-W + EC5), 62/62 Excel & 10-tool MCP.",
+  "version": "4.9.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "4.8.0",
+      "version": "4.9.0",
       "transport": {
         "type": "stdio"
       },

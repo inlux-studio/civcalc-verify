@@ -2,7 +2,7 @@
 
 Commands:
   civcalc lookup W14x90                  Instant 2,143-shape AISC/CISC/JIS/EN/UKB steel lookup (free, no key)
-  civcalc list                           List all 58 SI/US/Eurocode/CSA engineering kernels & 4 chains (free)
+  civcalc list                           List all 60 SI/US/Eurocode/CSA engineering kernels & 4 chains (free)
   civcalc demo [calculator]              Run live SHA-256 verified demo calculation (free)
   civcalc audit <calc> --params --claimed  Audit an LLM/external engineering number against code truth
   civcalc book-summary --preset rc_building  Verify a Load-Linked 4-Member Calculation Book (free)
@@ -159,8 +159,8 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
         )
     print("-" * 98)
     print(f"Full AISC 360 / CSA S16 / Eurocode 3 flexure/shear/buckling page: {shown[0]['web_url']}")
-    print(f"12 Free live-formula .xlsx/PDF/DOCX samples (no signup): {DEFAULT_WEB_BASE}/samples/")
-    print(f"58-in-1 PE/CEng Excel Pack (60 .xlsx, $19 once):         {WORKBOOK_CHECKOUT_URL}")
+    print(f"14 Free live-formula .xlsx/PDF/DOCX samples (no signup): {DEFAULT_WEB_BASE}/samples/")
+    print(f"Starter-12 PE/CEng Excel Kit (14 .xlsx, $19 once):       {WORKBOOK_CHECKOUT_URL}")
     return 0
 
 
@@ -643,6 +643,43 @@ DEFAULT_BOOK_PRESETS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "seismic_buep_ec5_v49": {
+        "project_title": "v4.9 Frontier Package — AISC 358-22 BUEP/WUF-W Seismic Moment Connections + Eurocode 5 Timber",
+        "project_no": "FR-2027-49",
+        "members": [
+            {
+                "member_ref": "BUEP-1",
+                "title": "AISC 358-22 Ch. 6 4ES Extended End-Plate (W24x76 -> W14x159)",
+                "calculator": "calc_aisc358_buep_wufw_seismic_connection",
+                "unit_system": "SI",
+                "params": {"connection_type": "BSEEP_4ES", "beam_section": "W24x76", "column_section": "W14x159", "bay_clear_span_m": 8.5, "story_height_m": 4.0, "gravity_shear_kn": 80.0, "bolt_diameter_mm": 38.1, "end_plate_thickness_mm": 38.0, "end_plate_width_bp_mm": 260.0, "doubler_plate_thickness_mm": 12.0},
+            },
+            {
+                "member_ref": "WUFW-1",
+                "title": "AISC 358-22 Ch. 8 WUF-W Seismic Moment Connection (W24x76 -> W14x159)",
+                "calculator": "calc_aisc358_buep_wufw_seismic_connection",
+                "unit_system": "SI",
+                "params": {"connection_type": "WUF_W", "beam_section": "W24x76", "column_section": "W14x159", "bay_clear_span_m": 8.5, "story_height_m": 4.0, "gravity_shear_kn": 80.0, "doubler_plate_thickness_mm": 12.0},
+            },
+            {
+                "member_ref": "EC5-B1",
+                "title": "Eurocode 5 (EN 1995-1-1) GL28h Glulam Floor Beam (6.0 m)",
+                "calculator": "calc_eurocode5_timber_member_en1995",
+                "unit_system": "SI",
+                "params": {"timber_grade": "GL28h", "service_class": 1, "load_duration_class": "medium", "b_mm": 160.0, "h_mm": 480.0, "span_m": 6.0, "unbraced_lef_m": 2.0, "my_ed_kn_m": 60.0, "vz_ed_kn": 40.0, "nc_ed_kn": 0.0, "g_k_kn_m": 3.5, "q_k_kn_m": 4.5},
+            },
+            {
+                "member_ref": "EC5-C1",
+                "title": "Eurocode 5 (EN 1995-1-1) GL24h Timber Column (Linked from EC5-B1)",
+                "calculator": "calc_eurocode5_timber_member_en1995",
+                "unit_system": "SI",
+                "params": {"timber_grade": "GL24h", "service_class": 1, "load_duration_class": "medium", "b_mm": 200.0, "h_mm": 200.0, "span_m": 3.6, "unbraced_lef_m": 3.6, "my_ed_kn_m": 4.0, "vz_ed_kn": 5.0, "g_k_kn_m": 0.0, "q_k_kn_m": 0.0},
+                "load_links": [
+                    {"source_ref": "EC5-B1", "source_output": "inputs.vz_ed_kn", "target_param": "nc_ed_kn", "multiplier": 2.0, "label": "Glulam Beam End Shear -> EC5 Timber Column NcEd"},
+                ],
+            },
+        ],
+    },
 }
 
 
@@ -861,7 +898,7 @@ def main(argv: list[str] | None = None) -> None:
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
     p_lk.add_argument("--refresh", action="store_true", help="Refresh cached 2,143-shape catalog")
 
-    p_ls = sub.add_parser("list", help="List all 58 deterministic SI/US/Eurocode/CSA engineering kernels (free)")
+    p_ls = sub.add_parser("list", help="List all 60 deterministic SI/US/Eurocode/CSA engineering kernels (free)")
     p_ls.add_argument("--pillar", default="", help="Filter by discipline (hydraulics, structural, geotech, electrical)")
     p_ls.add_argument("--json", action="store_true", help="Output raw JSON")
     p_ls.add_argument("--api-base", default=os.environ.get("CIVCALC_API_BASE", DEFAULT_API_BASE))
