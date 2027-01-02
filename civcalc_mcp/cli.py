@@ -195,7 +195,7 @@ def cmd_demo(calculator: str, params_json: str, unit_system: str, as_json: bool,
     if params_json:
         params = json.loads(params_json)
     else:
-        params = DEFAULT_DEMO_PARAMS.get(calculator, DEFAULT_DEMO_PARAMS["calc_bridge_scour_hec18"])
+        params = DEFAULT_DEMO_PARAMS.get(calculator, {})
     u = unit_system.upper()
     status, data = _http_json(
         f"{api_base.rstrip('/')}/api/v1/demo/calculate/{calculator}?unit_system={u}",
