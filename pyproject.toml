@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "5.0.0"
-description = "Deterministic civil & structural CLI + 10-Tool MCP — Cloud Project Vault, Plan-Check Rev.0 vs Rev.1 Diff, 20-Combo .xlsx Envelope, Auto-Size (7 modes), 60 SI/US/Eurocode 2/3/5/7/CSA PE kernels & 2,143 steel shapes."
+version = "5.1.0"
+description = "Deterministic civil & structural CLI + 10-Tool MCP — 6-Step Hand-Calc PE PDF, Point Loads & Overhangs, Multi-Sheet ETABS/RISA .xlsx Envelope, Cloud Vault, Plan-Check Diff, Auto-Size, 60 US/EU/CA PE kernels & 2,143 steel shapes."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

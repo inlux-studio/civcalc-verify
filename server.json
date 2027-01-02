@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "Cloud Vault + Rev Diff + 20-Combo .xlsx + Auto-Size + 60 US/EU/CA PE kernels & 62 Excel MCP.",
-  "version": "5.0.0",
+  "description": "5-Flagship Hand-Calc PDF + Point/Overhang + Multi-Sheet ETABS .xlsx + 60 PE Kernels & 62 Excel MCP.",
+  "version": "5.1.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "5.0.0",
+      "version": "5.1.0",
       "transport": {
         "type": "stdio"
       },
