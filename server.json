@@ -3,7 +3,7 @@
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
   "description": "58 SI/US/Eurocode/CSA PE/CEng kernels: AISC 358 RBS, EN 1992/1993/1997, CSA S16, CFS & MCP.",
-  "version": "4.5.1",
+  "version": "4.6.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "4.5.1",
+      "version": "4.6.0",
       "transport": {
         "type": "stdio"
       },

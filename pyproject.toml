@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inlux-civcalc"
-version = "4.5.1"
+version = "4.6.0"
 description = "Deterministic civil & structural CLI + 9-Tool MCP — 58 SI/US/Eurocode/CSA PE/CEng kernels (AISC 358-22 RBS Seismic, Eurocode 7 EN 1997 Pile/Wall, CSA S16-24 Canadian Steel, Eurocode 2/3, AISI S100 CFS, AISC DG4, ASCE 7-22, ACI 318, NDS Wood) & 2,143 steel shapes."
 readme = "README.md"
 license = "MIT"
