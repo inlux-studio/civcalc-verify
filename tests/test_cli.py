@@ -1,17 +1,35 @@
 """Unit tests for inlux-civcalc CLI & MCP bridge (compatible with unittest & pytest)."""
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 from civcalc_mcp import __version__
 from civcalc_mcp.cli import _extract_jsonrpc_body, _slugify_steel
 
 
+def _read_pyproject_version() -> str:
+    pyproject_path = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    raw = pyproject_path.read_text(encoding="utf-8")
+    try:
+        import tomllib
+
+        return str(tomllib.loads(raw)["project"]["version"])
+    except ModuleNotFoundError:
+        match = re.search(r'(?ms)^\[project\].*?^version\s*=\s*"([^"]+)"', raw)
+        if not match:
+            raise AssertionError("Could not parse [project].version from pyproject.toml")
+        return match.group(1)
+
+
 class TestCivCalcCLI(unittest.TestCase):
     def test_version(self) -> None:
-        self.assertEqual(__version__, "5.2.0")
+        expected = _read_pyproject_version()
+        self.assertTrue(expected)
+        self.assertEqual(__version__, expected)
 
     def test_slugify_steel(self) -> None:
         self.assertEqual(_slugify_steel("W14x90"), "w14x90")
@@ -24,8 +42,9 @@ class TestCivCalcCLI(unittest.TestCase):
         self.assertEqual(_extract_jsonrpc_body(sse), plain)
 
     def test_cli_help_and_version(self) -> None:
+        expected = _read_pyproject_version()
         r = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--version"], capture_output=True, text=True, check=True)
-        self.assertIn("5.2.0", r.stdout + r.stderr)
+        self.assertIn(expected, r.stdout + r.stderr)
         r2 = subprocess.run([sys.executable, "-m", "civcalc_mcp.cli", "--help"], capture_output=True, text=True, check=True)
         self.assertIn("lookup", r2.stdout)
         self.assertIn("book-summary", r2.stdout)
