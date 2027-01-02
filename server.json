@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sitepulsefoundry.calc/civcalc-verify",
   "title": "CivCalc Verify by INLUX",
-  "description": "Multi-Span V/M/Delta + AS 4100 AU Steel + ACI 318 PT Slab + 62 PE Kernels & 64 Excel MCP.",
-  "version": "5.2.0",
+  "description": "1D/2D/3D HydroCFD (SWMM 5.2, LBM-LES, OpenFOAM) + Multi-Span V/M/Delta + 62 PE Kernels & 64 Excel MCP.",
+  "version": "5.3.0",
   "websiteUrl": "https://calc.sitepulsefoundry.com/",
   "repository": {
     "url": "https://github.com/inlux-studio/civcalc-verify",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "inlux-civcalc",
-      "version": "5.2.0",
+      "version": "5.3.0",
       "transport": {
         "type": "stdio"
       },

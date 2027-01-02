@@ -16,8 +16,8 @@ description: Use whenever an engineering task requires authoritative AISC v16 / 
 - **PyPI CLI & Stdio Bridge**: `pip install inlux-civcalc` -> `civcalc mcp` / `uvx --from inlux-civcalc civcalc-mcp`
 - **A2A Agent Card**: `https://mcp.sitepulsefoundry.com/.well-known/agent-card.json`
 - **Instant Free Key (100 credits/mo)**: `civcalc register-free you@domain.com` or `POST https://mcp.sitepulsefoundry.com/api/v1/keys/register`
-- **16 Free Live-Formula PE/CEng Specimens**: `https://calc.sitepulsefoundry.com/samples/`
-- **Continuous Multi-Span Beam V/M/Delta Workbench + 614 Steel Capacity Pages & Eurocode/CSA Hub**: `https://calc.sitepulsefoundry.com/beam-diagram/` | `https://calc.sitepulsefoundry.com/steel/` | `https://calc.sitepulsefoundry.com/eurocode/`
+- **19 Free Live-Formula PE/CEng & HydroCFD Specimens**: `https://calc.sitepulsefoundry.com/samples/`
+- **HydroCFD 1D/2D/3D Workbench (SWMM 5.2 / LBM-LES / OpenFOAM) + Multi-Span Beam V/M/Delta + 614 Steel Pages**: `https://calc.sitepulsefoundry.com/hydraulics-cfd/` | `https://calc.sitepulsefoundry.com/beam-diagram/` | `https://calc.sitepulsefoundry.com/steel/`
 
 ## Recommended Tool Workflow
 1. `list_calculators` / `get_calculator_schema` (0 credits) — Confirm exact parameter schema (`additionalProperties: false`).

@@ -145,10 +145,10 @@ def cmd_lookup(query: str, limit: int = 10, as_json: bool = False, refresh: bool
         print(json.dumps({"query": query, "total_matches": len(matches), "results": shown}, indent=2))
         return 0
     if not shown:
-        print(f"No steel sections matched '{query}' in 2,143 AISC/CISC/JIS/EN/UKB shapes.")
+        print(f"No steel sections matched '{query}' in 2,169 AISC/CISC/AS/JIS/EN/UKB shapes.")
         print(f"Browse full catalog: {DEFAULT_WEB_BASE}/steel/")
         return 1
-    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,143 AISC/CISC/JIS/EN/UKB shapes)")
+    print(f"CivCalc Verify — Steel Lookup '{query}' ({len(matches)} matches across 2,169 AISC/CISC/AS/JIS/EN/UKB shapes)")
     print("-" * 98)
     print(f"{'Section':<18} {'Standard':<10} {'Area(in2)':>10} {'Area(mm2)':>10} {'Zx(in3)':>9} {'J(in4)':>9} {'Cw(in6)':>11}")
     print("-" * 98)
@@ -863,6 +863,92 @@ def forward_stdio(endpoint: str, api_key: str) -> None:
             sys.stdout.flush()
 
 
+def cmd_hydro_cfd(
+    mode: str,
+    scenario: str,
+    unit: str,
+    params_json: str,
+    out_dir: str,
+    no_plot: bool = False,
+) -> int:
+    try:
+        from civcalc_mcp import hydro_cfd_local as hc
+    except ImportError as exc:
+        print(
+            f"HydroCFD local engine requires optional numerical extras ({exc}).\n"
+            "Install locally (100% CPU, zero cloud uploads):\n"
+            "  pip install 'inlux-civcalc[cfd]'",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        extra = json.loads(params_json) if params_json.strip() else {}
+        if not isinstance(extra, dict):
+            raise ValueError("--params must be a JSON object")
+    except Exception as exc:
+        print(f"Invalid --params JSON: {exc}", file=sys.stderr)
+        return 2
+    if scenario.strip():
+        extra["scenario"] = scenario.strip()
+    extra["unit_system"] = unit.upper()
+    extra["export_plot"] = not no_plot
+    res = hc.dispatch_hydro_cfd(mode, extra, cloud_safe_cap=False, output_dir=out_dir)
+    print(json.dumps({
+        "engine": res.get("engine"),
+        "solver_mode": res.get("solver_mode"),
+        "unit_system": res.get("unit_system"),
+        "grid": res.get("grid") or res.get("grid_3d"),
+        "metrics_si": res.get("metrics_si"),
+        "metrics_us": res.get("metrics_us"),
+        "deliverables": res.get("deliverables"),
+        "scope_notice": res.get("scope_notice"),
+    }, indent=2))
+    return 0
+
+
+def cmd_swmm(
+    ledger_path: str,
+    rainfall: float,
+    tailwater: float,
+    unit: str,
+    out_dir: str,
+    no_plot: bool = False,
+) -> int:
+    try:
+        from civcalc_mcp import hydro_cfd_local as hc
+    except ImportError as exc:
+        print(
+            f"SWMM local engine requires optional numerical extras ({exc}).\n"
+            "Install locally:\n"
+            "  pip install 'inlux-civcalc[cfd]'",
+            file=sys.stderr,
+        )
+        return 2
+    u_norm = unit.upper()
+    rain_mm_hr = rainfall * hc.IN_TO_MM if u_norm == "US" else rainfall
+    tw_m = tailwater * hc.FT_TO_M if u_norm == "US" else tailwater
+    ledger_csv = Path(ledger_path).read_text(encoding="utf-8") if ledger_path.strip() else ""
+    res = hc.run_swmm_1d_dynamic(
+        ledger_csv=ledger_csv,
+        rainfall_mm_hr=rain_mm_hr,
+        tailwater_el_m=tw_m,
+        unit_system=u_norm,
+        output_dir=out_dir,
+        export_plot=not no_plot,
+    )
+    print(json.dumps({
+        "engine": res.get("engine"),
+        "solver_mode": res.get("solver_mode"),
+        "used_native_pyswmm": res.get("used_native_pyswmm"),
+        "unit_system": res.get("unit_system"),
+        "metrics_si": res.get("metrics_si"),
+        "metrics_us": res.get("metrics_us"),
+        "deliverables": res.get("deliverables"),
+        "scope_notice": res.get("scope_notice"),
+    }, indent=2))
+    return 0
+
+
 def main_mcp(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="CivCalc Verify MCP Stdio-to-Streamable-HTTP Bridge")
     parser.add_argument("--version", action="version", version=f"inlux-civcalc {__version__}")
@@ -892,7 +978,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--version", action="version", version=f"inlux-civcalc {__version__}")
     sub = parser.add_subparsers(dest="command")
 
-    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / CISC / JIS / EN / UKB steel section properties (2,143 shapes, free)")
+    p_lk = sub.add_parser("lookup", help="Look up AISC v16 / CISC / AS 4100 / JIS / EN / UKB steel section properties (2,169 shapes, free)")
     p_lk.add_argument("query", help="Section designation or family (e.g. W14x90, W310x60, HSS8x8, IPE300, UKB406, H350)")
     p_lk.add_argument("--limit", type=int, default=10, help="Max rows to display")
     p_lk.add_argument("--json", action="store_true", help="Output raw JSON")
@@ -966,6 +1052,22 @@ def main(argv: list[str] | None = None) -> None:
     p_mc.add_argument("--endpoint", default=os.environ.get("CIVCALC_MCP_URL", DEFAULT_ENDPOINT))
     p_mc.add_argument("--api-key", default=os.environ.get("CIVCALC_API_KEY", ""))
 
+    p_hc = sub.add_parser("hydro-cfd", help="Run 100%% local CPU 2D/3D LBM-LES Visual CFD or SKM Cross-Section (requires `pip install inlux-civcalc[cfd]`)")
+    p_hc.add_argument("--mode", default="cfd_2d", choices=["skm_2d", "cfd_2d", "cfd_3d"], help="HydroCFD solver mode")
+    p_hc.add_argument("--scenario", default="", help="Preset scenario (e.g. bridge_pier_vortex, spur_dike_eddy, confluence_eddy, bridge_pier_3d_scour, drop_structure_3d_stilling, culvert_intake_3d_vortex)")
+    p_hc.add_argument("--unit", default="SI", choices=["SI", "US", "si", "us"])
+    p_hc.add_argument("--params", default="{}", help="Optional JSON dict overriding length_m, width_m, depth_m, u_inlet_ms, custom_obstacles, etc.")
+    p_hc.add_argument("--out-dir", default="civcalc_hydro_cfd_out", help="Local directory for 300 DPI PNG/PDF plates, ParaView .vtk & OpenFOAM .zip")
+    p_hc.add_argument("--no-plot", action="store_true", help="Skip 300 DPI matplotlib rendering")
+
+    p_sw = sub.add_parser("swmm", help="Run 100%% local CPU EPA SWMM 5.2 Dynamic Wave / Standard-Step 1D culvert & HGL model")
+    p_sw.add_argument("--ledger", default="", help="Optional path to drainage conduit CSV ledger")
+    p_sw.add_argument("--rainfall", type=float, default=75.0, help="Design storm peak intensity (mm/hr in SI; in/hr in US)")
+    p_sw.add_argument("--tailwater", type=float, default=2.60, help="Fixed outfall tailwater elevation (m in SI; ft in US)")
+    p_sw.add_argument("--unit", default="SI", choices=["SI", "US", "si", "us"])
+    p_sw.add_argument("--out-dir", default="civcalc_swmm_out", help="Local directory for EPA SWMM 5.2 .inp & 300 DPI HGL plate")
+    p_sw.add_argument("--no-plot", action="store_true", help="Skip 300 DPI matplotlib rendering")
+
     args = parser.parse_args(argv)
     if args.command == "lookup":
         raise SystemExit(cmd_lookup(args.query, limit=args.limit, as_json=args.json, refresh=args.refresh))
@@ -987,6 +1089,10 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(cmd_exhibit(args.calculator, args.params, args.format, args.out, args.unit, args.title, args.api_key, args.api_base))
     if args.command == "register-free":
         raise SystemExit(register_free_key(args.email, api_base=args.api_base))
+    if args.command == "hydro-cfd":
+        raise SystemExit(cmd_hydro_cfd(args.mode, args.scenario, args.unit, args.params, args.out_dir, no_plot=args.no_plot))
+    if args.command == "swmm":
+        raise SystemExit(cmd_swmm(args.ledger, args.rainfall, args.tailwater, args.unit, args.out_dir, no_plot=args.no_plot))
     if args.command == "mcp":
         forward_stdio(args.endpoint, args.api_key)
         return

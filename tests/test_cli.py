@@ -51,7 +51,24 @@ class TestCivCalcCLI(unittest.TestCase):
         self.assertIn("book-import", r2.stdout)
         self.assertIn("book-export", r2.stdout)
         self.assertIn("exhibit", r2.stdout)
+        self.assertIn("hydro-cfd", r2.stdout)
+        self.assertIn("swmm", r2.stdout)
         self.assertIn("mcp", r2.stdout)
+
+    def test_hydro_cfd_local_if_extras_installed(self) -> None:
+        try:
+            import numpy  # noqa: F401
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("Optional [cfd] extras not installed in minimal CI")
+        import tempfile
+        from civcalc_mcp import hydro_cfd_local as hc
+
+        with tempfile.TemporaryDirectory() as td:
+            res = hc.run_swmm_1d_dynamic(unit_system="US", output_dir=td, export_plot=False)
+            self.assertEqual(res["unit_system"], "US")
+            self.assertIn("[OPTIONS]", res["inp_baseline_text"])
+            self.assertGreater(res["metrics_us"]["baseline_peak_outfall_q_cfs"], 0.0)
 
     def test_book_presets_have_load_links(self) -> None:
         from civcalc_mcp.cli import _load_book_payload
